@@ -50,3 +50,12 @@ mybatis:
     map-underscore-to-camel-case: true
     # 控制台打印执行的 SQL，方便新手调试（生产环境请去掉）
     log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+# ---------------------- 和风天气（真实数据同步）----------------------
+qweather:
+  # API Host：和风天气为每个账号分配的专属域名（控制台-设置中可查）。
+  # 旧的公共域名 devapi.qweather.com 已停止服务，用它会返回 403 Invalid Host。
+  # 也可用环境变量 QWEATHER_HOST 覆盖
+  host: ${QWEATHER_HOST:https://pe3wt5nvrg.re.qweatherapi.com}
+  # API Key（免费订阅密钥），可用环境变量 QWEATHER_KEY 覆盖，避免密钥写死在代码里
+  key: ${QWEATHER_KEY:48a9d9874f7547bb8633feeb6884f188}
