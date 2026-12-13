@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>登录 / 注册 · 中国天气质量大数据展示与分析系统</title>
+<style>
+    /* ============ 基础 ============ */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+        --ink: #2b3b4e;
+        --ink2: #5d7389;
+        --ink3: #93a9be;
+        --sky: #6bb2e6;
+        --sky-deep: #4a93cc;
+        --teal: #7ec8c8;
+        --danger: #c98a90;
+    }
+
+    html, body { height: 100%; }
+
+    body {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 36px 20px;
+        font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+        color: var(--ink);
+        /* 纵向允许滚动（小屏/矮窗口不会裁切），横向裁掉飘云溢出 */
+        overflow-x: hidden;
+        overflow-y: auto;
+        position: relative;
+        /* 动态天空：渐变缓慢流动 */
+        background: linear-gradient(200deg,
+            #dcefff 0%,
+            #eaf6ff 22%,
+            #f6fbff 45%,
+            #e8f5ff 68%,
+            #ddeefe 100%);
+        background-size: 180% 180%;
+        animation: skyFlow 26s ease-in-out infinite;
+    }
+
+    @keyframes skyFlow {
+        0%   { background-position: 0% 30%; }
+        50%  { background-position: 100% 70%; }
+        100% { background-position: 0% 30%; }
+    }
+
+    /* ============ 云层 ============ */
+    .cloud {
+        position: absolute;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, .92);
+        filter: blur(40px);
+        pointer-events: none;
+        z-index: 0;
+    }
+
+    .cloud-a { width: 460px; height: 190px; top: 8%; left: -12%; animation: blowA 42s linear infinite; }
+    .cloud-b { width: 380px; height: 150px; top: 58%; left: -20%; animation: blowB 56s linear infinite; opacity: .8; }
+    .cloud-c { width: 620px; height: 240px; top: -12%; right: -18%; animation: blowC 64s ease-in-out infinite; opacity: .75; }
+    .cloud-d { width: 300px; height: 120px; bottom: 6%; right: 6%; animation: blowB 48s linear infinite reverse; opacity: .6; }
+
+    @keyframes blowA {
+        0%   { transform: translate(0, 0) scale(1); }
+        50%  { transform: translate(70vw, -18px) scale(1.12); }
+        100% { transform: translate(140vw, 0) scale(1); }
+    }
+    @keyframes blowB {
+        0%   { transform: translate(0, 0) scale(1); }
+        50%  { transform: translate(90vw, 16px) scale(1.08); }
+        100% { transform: translate(180vw, 0) scale(1); }
+    }
+    @keyframes blowC {
+        0%, 100% { transform: translate(0, 0) scale(1); }
+        50%      { transform: translate(-40px, 26px) scale(1.06); }
+    }
+
+    /* ============ 微粒 ============ */
+    #particles {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        pointer-events: none;
+        z-index: 1;
+    }
+
+    .particle {
+        position: absolute;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, .95);
+        box-shadow: 0 0 8px rgba(255, 255, 255, .9);
+        animation-name: floatUp;
+        animation-timing-function: linear;
+        animation-iteration-count: infinite;
+        opacity: 0;
+    }
+
+    @keyframes floatUp {
+        0%   { transform: translate(0, 0) scale(.6); opacity: 0; }
+        12%  { opacity: .85; }
+        72%  { opacity: .6; }
+        100% { transform: translate(38px, -120vh) scale(1); opacity: 0; }
+    }
+
+    /* ============ 页面骨架 ============ */
+    .page {
+        position: relative;
+        z-index: 2;
+        width: 100%;
+        max-width: 980px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 26px;
+    }
+
+    .brand { text-align: center; }
+
+    .brand-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 6px 16px;
+        font-size: 10px;
+        letter-spacing: 2.6px;
+        color: #5f9dc7;
+        background: rgba(255, 255, 255, .7);
+        border: 1px solid rgba(255, 255, 255, .9);
+        border-radius: 999px;
+        box-shadow: 0 6px 18px rgba(120, 170, 210, .14);
+        backdrop-filter: blur(8px);
+        margin-bottom: 14px;
+    }
+    .brand-badge .dot {
+        width: 5px; height: 5px; border-radius: 50%;
+        background: #7ec8a9;
+        box-shadow: 0 0 8px rgba(126, 200, 169, .9);
+        animation: blink 2.4s ease-in-out infinite;
+    }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+
+    .brand h1 {
+        font-size: 25px;
+        font-weight: 700;
+        letter-spacing: 1.2px;
+        color: #26405b;
+        text-shadow: 0 2px 16px rgba(255, 255, 255, .9);
+    }
+    .brand p {
+        margin-top: 8px;
+        font-size: 12px;
+        letter-spacing: 1.6px;
+        color: var(--ink3);
+    }
+
+    /* ============ 3D 场景 ============ */
+    .scene {
+        perspective: 1200px;
+        width: 100%;
+        max-width: 460px;
+    }
+
+    .card {
+        position: relative;
+        padding: 46px 42px 32px;
+        border-radius: 26px;
+        background: rgba(255, 255, 255, .58);
+        border: 1px solid rgba(255, 255, 255, .92);
+        box-shadow:
+            0 26px 60px rgba(88, 133, 177, .18),
+            0 2px 10px rgba(88, 133, 177, .06),
+            inset 0 1px 0 rgba(255, 255, 255, .95);
+        backdrop-filter: blur(22px) saturate(150%);
+        -webkit-backdrop-filter: blur(22px) saturate(150%);
+        transform-style: preserve-3d;
+        transition: transform .16s ease-out, box-shadow .3s ease-out;
+        will-change: transform;
+    }
+
+    .card::after {
+        content: "";
+        position: absolute;
+        inset: 1px;
+        border-radius: 25px;
+        pointer-events: none;
+        background: linear-gradient(150deg, rgba(255, 255, 255, .65), rgba(255, 255, 255, 0) 45%);
+        opacity: .8;
+    }
+
+    .card > * { position: relative; z-index: 2; }
+
+    /* ============ AQI 环形挂件 ============ */
+    .aqi-widget {
+        position: absolute;
+        top: -18px;
+        right: -14px;
+        width: 96px;
+        height: 96px;
+        display: grid;
+        place-items: center;
+        background: rgba(255, 255, 255, .82);
+        border: 1px solid rgba(255, 255, 255, .95);
+        border-radius: 22px;
+        box-shadow: 0 14px 30px rgba(88, 133, 177, .2);
+        backdrop-filter: blur(14px);
+        transform: translateZ(48px);
+        z-index: 3;
+    }
+
+    .aqi-widget svg { position: absolute; inset: 0; margin: auto; }
+
+    .aqi-meta {
+        position: relative;
+        text-align: center;
+        line-height: 1.25;
+        transform: translateY(-1px);
+    }
+    .aqi-meta b {
+        display: block;
+        font-size: 19px;
+        font-weight: 700;
+        color: #2c4a66;
+        font-variant-numeric: tabular-nums;
+    }
+    .aqi-meta span {
+        font-size: 9px;
+        letter-spacing: .4px;
+        color: #6f96b5;
+    }
+    .aqi-meta .lv {
+        color: #4f9c86;
+        font-weight: 600;
+    }
+
+    /* ============ 登录 / 注册 Tab ============ */
+    .card-sub { margin-bottom: 18px; }
+
+    .tabs {
+        position: relative;
+        display: flex;
+        padding: 4px;
+        margin-bottom: 26px;
+        background: rgba(255, 255, 255, .48);
+        border: 1px solid rgba(255, 255, 255, .9);
+        border-radius: 14px;
+        box-shadow: inset 0 1px 4px rgba(120, 165, 200, .09);
+    }
+
+    .tab {
+        position: relative;
+        z-index: 1;
+        flex: 1 1 0;
+        height: 36px;
+        border: none;
+        border-radius: 11px;
+        background: transparent;
+        font-family: inherit;
+        font-size: 13px;
+        letter-spacing: 3px;
+        color: #7e9cb7;
+        cursor: pointer;
+        transition: color .32s ease, letter-spacing .32s ease;
+    }
+    .tab:hover { color: #4a7fa6; }
+    .tab.on { color: #2b4a68; font-weight: 600; letter-spacing: 4px; }
+
+    /* 滑动药丸指示器 */
+    .tab-pill {
+        position: absolute;
+        top: 4px;
+        left: 4px;
+        width: calc(50% - 4px);
+        height: 36px;
+        border-radius: 11px;
+        background: linear-gradient(145deg, #ffffff, #f1f9ff);
+        box-shadow: 0 6px 16px rgba(88, 133, 177, .16), inset 0 1px 0 #fff;
+        transition: transform .46s cubic-bezier(.24, .86, .32, 1.06);
+    }
+    .tab-pill.right { transform: translateX(100%); }
+
+    /* 模式切换时内容的淡入淡出 */
+    .swapable { transition: opacity .22s ease, transform .22s cubic-bezier(.3, .8, .3, 1); }
+    .swapable.out { opacity: 0; transform: translateY(9px); }
+
+    /* ============ 表单 ============ */
+    .card-title {
+        font-size: 17px;
+        font-weight: 700;
+        letter-spacing: 3px;
+        color: #2b4a68;
+        margin-bottom: 6px;
+    }
+    .card-sub {
+        font-size: 11px;
+        letter-spacing: .8px;
+        color: var(--ink3);
+        margin-bottom: 30px;
+    }
+
+    .field { position: relative; margin-bottom: 24px; }
+
+    .field label {
+        display: block;
+        font-size: 11px;
+        letter-spacing: 1.2px;
+        color: #7e9cb7;
+        margin-bottom: 6px;
+    }
+
+    .field input {
+        width: 100%;
+        padding: 9px 28px 9px 0;
+        font-size: 15px;
+        font-family: inherit;
+        color: #26405b;
+        background: transparent;
+        border: none;
+        border-bottom: 1px solid rgba(120, 165, 200, .32);
+        outline: none;
+        transition: border-color .25s;
+    }
+
+    .field input::placeholder { color: #a9c0d3; }
+
+    /* 聚焦时下划线从左向右生长的光带 */
+    .field .line {
+        position: absolute;
+        left: 0; bottom: 0;
+        height: 1.6px;
+        width: 100%;
+        border-radius: 1px;
+        background: linear-gradient(90deg, #7fc3ef, #7ec8c8);
+        transform: scaleX(0);
+        transform-origin: left center;
+        transition: transform .32s cubic-bezier(.2, .8, .3, 1);
+    }
+    .field input:focus ~ .line { transform: scaleX(1); }
+
+    .toggle-eye {
+        position: absolute;
+        right: 0;
+        bottom: 8px;
+        width: 26px; height: 22px;
+        display: grid; place-items: center;
+        background: transparent;
+        border: none;
+        cursor: pointer;
+        opacity: .5;
+        transition: opacity .2s;
+    }
+    .toggle-eye:hover { opacity: 1; }
+    .toggle-eye svg { width: 15px; height: 15px; stroke: #6f96b5; fill: none; stroke-width: 1.7; }
+
+    /* ============ 错误提示 ============ */
+    .form-error {
+        display: none;
+        align-items: center;
+        gap: 7px;
+        margin-bottom: 16px;
+        padding: 9px 13px;
+        font-size: 12px;
+        color: #b9757c;
+        background: rgba(255, 246, 246, .9);
+        border: 1px solid #f6dfe1;
+        border-radius: 11px;
+        line-height: 1.5;
+    }
+    .form-error.show { display: flex; animation: shake .36s ease; }
+
+    @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        30%      { transform: translateX(-5px); }
+        70%      { transform: translateX(5px); }
+    }
+
+    /* ============ 按钮 ============ */
+    .btn-submit {
+        position: relative;
+        width: 100%;
+        height: 50px;
+        margin-top: 4px;
+        border: none;
+        border-radius: 14px;
+        font-family: inherit;
+        font-size: 15px;
+        font-weight: 600;
+        letter-spacing: 4px;
+        color: #fff;
+        cursor: pointer;
+        overflow: hidden;
+        background: linear-gradient(120deg, #86c4ee 0%, #5aa9e6 50%, #4a93cc 100%);
+        box-shadow: 0 12px 26px rgba(90, 169, 230, .34), inset 0 1px 0 rgba(255, 255, 255, .35);
+        transition: transform .2s cubic-bezier(.2, .8, .3, 1.2), box-shadow .28s, filter .28s;
+    }
+
+    .btn-submit:hover:not(:disabled) {
+        transform: scale(1.022);
+        box-shadow: 0 16px 34px rgba(90, 169, 230, .42), inset 0 1px 0 rgba(255, 255, 255, .45);
+        filter: brightness(1.04);
+    }
+    .btn-submit:active:not(:disabled) { transform: scale(.995); }
+    .btn-submit:disabled { cursor: not-allowed; filter: saturate(.65) brightness(.95); }
+
+    /* 微光扫过 */
+    .btn-submit::after {
+        content: "";
+        position: absolute;
+        top: 0; left: -70%;
+        width: 50%; height: 100%;
+        background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .55), transparent);
+        transform: skewX(-18deg);
+        animation: sheen 4s ease-in-out infinite;
+    }
+    @keyframes sheen {
+        0%, 52% { left: -70%; }
+        100%    { left: 130%; }
+    }
+
+    .btn-text { position: relative; z-index: 1; }
+
+    .spinner {
+        display: none;
+        width: 15px; height: 15px;
+        margin-right: 8px;
+        vertical-align: -3px;
+        border: 2px solid rgba(255, 255, 255, .45);
+        border-top-color: #fff;
+        border-radius: 50%;
+        animation: spin .7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .btn-submit.loading .spinner { display: inline-block; }
+
+    /* ============ 卡片底部 ============ */
+    .card-foot {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 20px;
+        font-size: 11px;
+        color: #8fa9bf;
+    }
+    .card-foot a {
+        color: #5f9dc7;
+        text-decoration: none;
+        border-bottom: 1px solid transparent;
+        transition: border-color .2s, color .2s;
+    }
+    .card-foot a:hover { color: #3f83b3; border-bottom-color: #bcdcf4; }
+
+    /* ============ 成功弹窗 ============ */
+    .mask {
+        position: fixed;
+        inset: 0;
+        z-index: 30;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(228, 243, 255, .62);
+        backdrop-filter: blur(6px);
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity .3s, visibility .3s;
+    }
+    .mask.show { opacity: 1; visibility: visible; }
+
+    .modal {
+        width: 320px;
+        padding: 34px 28px 28px;
+        text-align: center;
+        border-radius: 24px;
+        background: rgba(255, 255, 255, .9);
+        border: 1px solid rgba(255, 255, 255, .98);
+        box-shadow: 0 26px 60px rgba(88, 133, 177, .24);
+        transform: translateY(16px) scale(.96);
+        transition: transform .36s cubic-bezier(.2, .9, .3, 1.15);
+    }
+    .mask.show .modal { transform: translateY(0) scale(1); }
+
+    .modal-icon {
+        width: 58px; height: 58px;
+        margin: 0 auto 16px;
+        display: grid; place-items: center;
+        border-radius: 50%;
+        background: linear-gradient(145deg, #eefaf5, #d9f2e8);
+        border: 1px solid #cdeade;
+        box-shadow: 0 10px 24px rgba(126, 200, 169, .3);
+    }
+    .modal-icon svg {
+        width: 26px; height: 26px;
+        stroke: #6fbf9c; fill: none;
+        stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round;
+        stroke-dasharray: 40; stroke-dashoffset: 40;
+        animation: drawCheck .5s .15s ease forwards;
+    }
+    @keyframes drawCheck { to { stroke-dashoffset: 0; } }
+
+    .modal h2 { font-size: 17px; letter-spacing: 2px; color: #2b4a68; margin-bottom: 8px; }
+    .modal p { font-size: 12px; color: var(--ink3); line-height: 1.7; }
+
+    /* ============ 响应式 ============ */
+    @media (max-width: 640px) {
+        body { padding: 24px 16px; overflow-y: auto; }
+        .brand h1 { font-size: 18px; }
+        .card { padding: 40px 24px 26px; }
+        .aqi-widget { width: 82px; height: 82px; right: -6px; top: -14px; }
+        .aqi-meta b { font-size: 16px; }
+    }
+</style>
+</head>
+<body>
+<!-- 云层 -->
+<div class="cloud cloud-a"></div>
+<div class="cloud cloud-b"></div>
+<div class="cloud cloud-c"></div>
+<div class="cloud cloud-d"></div>
+
+<!-- 微粒 -->
+<div id="particles"></div>
+
+<div class="page">
+    <header class="brand">
+        <div class="brand-badge"><span class="dot"></span>AQI DATA PLATFORM</div>
+        <h1>中国天气质量大数据展示与分析系统</h1>
+        <p>清新空气 · 每一次注册都是一次深呼吸</p>
+    </header>
+
+    <div class="scene">
+        <div class="card" id="card">
+
+            <!-- AQI 环形挂件 -->
+            <div class="aqi-widget">
+                <svg width="72" height="72" viewBox="0 0 72 72">
+                    <defs>
+                        <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#93d4ee"/>
+                            <stop offset="100%" stop-color="#4a93cc"/>
+                        </linearGradient>
+                    </defs>
+                    <circle cx="36" cy="36" r="29" fill="none" stroke="#e9f3fb" stroke-width="5"/>
+                    <circle id="ringProgress" cx="36" cy="36" r="29" fill="none"
+                            stroke="url(#ringGrad)" stroke-width="5" stroke-linecap="round"
+                            transform="rotate(-90 36 36)"/>
+                </svg>
+                <div class="aqi-meta">
+                    <b>45</b>
+                    <span>武汉 · <i class="lv">优</i></span>
+                </div>
+            </div>
+
+            <div class="card-title swapable" id="cardTitle">欢迎回来</div>
+            <div class="card-sub swapable" id="cardSub">登录后即可进入空气质量数据大屏</div>
+
+            <div class="tabs" id="tabs">
+                <span class="tab-pill" id="tabPill"></span>
+                <button type="button" class="tab on" data-mode="login">登 录</button>
+                <button type="button" class="tab" data-mode="register">注 册</button>
+            </div>
+
+            <div class="form-error" id="formError"><span id="errorText">注册失败，请稍后重试</span></div>
+
+            <form id="registerForm" class="swapable" autocomplete="off" novalidate>
+                <div class="field">
+                    <label for="username">用户名</label>
+                    <input type="text" id="username" name="username" placeholder="起一个好听的名字" maxlength="20">
+                    <span class="line"></span>
+                </div>
+
+                <div class="field">
+                    <label for="password">密码</label>
+                    <input type="password" id="password" name="password" placeholder="至少 6 位字符" maxlength="32">
+                    <span class="line"></span>
+                    <button type="button" class="toggle-eye" id="togglePwd" title="显示 / 隐藏密码">
+                        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                            <circle cx="12" cy="12" r="3"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <button type="submit" class="btn-submit" id="submitBtn">
+                    <span class="spinner"></span><span class="btn-text" id="btnText">登 录</span>
+                </button>
+            </form>
+
+            <div class="card-foot">
+                <span>© 2026 中国天气质量大数据中心</span>
+                <a href="dashboard.html">先去大屏看看 →</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 成功弹窗 -->
+<div class="mask" id="successMask">
+    <div class="modal">
+        <div class="modal-icon">
+            <svg viewBox="0 0 24 24"><path d="M4 12.5l5.5 5.5L20 6.5"/></svg>
+        </div>
+        <h2>注册成功</h2>
+        <p>账号创建完成，正在为你打开数据大屏…</p>
+    </div>
+</div>
+
+<script>
+(function () {
+    'use strict';
+
+    /* ==================== 1. 微粒生成 ==================== */
+    (function buildParticles() {
+        var box = document.getElementById('particles');
+        var count = 22;
+        var html = '';
+        for (var i = 0; i < count; i++) {
+            var size = (Math.random() * 3.4 + 1.6).toFixed(1);
+            var left = (Math.random() * 100).toFixed(2);
+            var bottom = (Math.random() * 40 - 10).toFixed(2);
+            var dur = (Math.random() * 16 + 16).toFixed(1);
+            var delay = (Math.random() * 18).toFixed(1);
+            html += '<span class="particle" style="'
+                + 'width:' + size + 'px;height:' + size + 'px;'
+                + 'left:' + left + '%;bottom:' + bottom + '%;'
+                + 'animation-duration:' + dur + 's;'
+                + 'animation-delay:' + delay + 's;"></span>';
+        }
+        box.innerHTML = html;
+    })();
+
+    /* ==================== 2. AQI 环形仪表盘 ==================== */
+    (function buildRing() {
+        var AQI = 45;             // 武汉实时 AQI
+        var MAX = 300;            // 仪表盘满量程
+        var ring = document.getElementById('ringProgress');
+        var R = 29;
+        var C = 2 * Math.PI * R;  // 周长 ≈ 182.2
+
+        ring.setAttribute('stroke-dasharray', C.toFixed(2));
+        ring.setAttribute('stroke-dashoffset', C.toFixed(2));
+
+        // 下一帧再写入目标值，触发 CSS 过渡动画
+        requestAnimationFrame(function () {
+            setTimeout(function () {
+                var ratio = Math.min(1, AQI / MAX);
+                ring.style.transition = 'stroke-dashoffset 1.4s cubic-bezier(.2,.8,.3,1)';
+                ring.setAttribute('stroke-dashoffset', (C * (1 - ratio)).toFixed(2));
+            }, 180);
+        });
+    })();
+
+    /* ==================== 3. 3D 鼠标跟随倾斜 ==================== */
+    (function tilt3d() {
+        var card = document.getElementById('card');
+        var MAX_DEG = 7;
+        var pending = false;
+        var lastX = 0;
+        var lastY = 0;
+
+        function apply() {
+            pending = false;
+            var w = window.innerWidth;
+            var h = window.innerHeight;
+            // 归一化到 -1 ~ 1
+            var dx = (lastX - w / 2) / (w / 2);
+            var dy = (lastY - h / 2) / (h / 2);
+            var rotateY = dx * MAX_DEG;
+            var rotateX = -dy * MAX_DEG;
+            card.style.transform =
+                'rotateX(' + rotateX.toFixed(2) + 'deg) ' +
+                'rotateY(' + rotateY.toFixed(2) + 'deg) ' +
+                'translateZ(0)';
+        }
+
+        function reset() {
+            card.style.transform = 'rotateX(0deg) rotateY(0deg) translateZ(0)';
+        }
+
+        document.addEventListener('mousemove', function (e) {
+            // 小屏 / 触控设备不做倾斜，避免影响输入
+            if (window.innerWidth < 900) return;
+            lastX = e.clientX;
+            lastY = e.clientY;
+            if (!pending) {
+                pending = true;
+                requestAnimationFrame(apply);
+            }
+        });
+
+        // 鼠标移出窗口时回正
+        window.addEventListener('mouseout', function (e) {
+            if (!e.relatedTarget && !e.toElement) reset();
+        });
+        window.addEventListener('blur', reset);
+    })();
+
+    /* ==================== 4. 登录 / 注册 双模式 ==================== */
+    var MODE = {
+        login: {
+            title: '欢迎回来',
+            sub: '登录后即可进入空气质量数据大屏',
+            btn: '登 录',
+            loading: '登录中…',
+            userPh: '请输入用户名',
+            pwdPh: '请输入密码'
+        },
+        register: {
+            title: '创建账号',
+            sub: '注册完成后即可进入空气质量数据大屏',
+            btn: '注 册',
+            loading: '注册中…',
+            userPh: '起一个好听的名字',
+            pwdPh: '至少 6 位字符'
+        }
+    };
+
+    var mode = 'login';
+    var switching = false;
+    var isSubmitting = false;
+
+    var form = document.getElementById('registerForm');
+    var usernameInput = document.getElementById('username');
+    var passwordInput = document.getElementById('password');
+    var submitBtn = document.getElementById('submitBtn');
+    var btnText = document.getElementById('btnText');
+    var errorBox = document.getElementById('formError');
+    var errorText = document.getElementById('errorText');
+    var successMask = document.getElementById('successMask');
+    var cardTitle = document.getElementById('cardTitle');
+    var cardSub = document.getElementById('cardSub');
+    var tabPill = document.getElementById('tabPill');
+    var tabBtns = document.querySelectorAll('.tab');
+    var swapEls = document.querySelectorAll('.swapable');
+
+    function applyMode(next) {
+        var t = MODE[next];
+        cardTitle.textContent = t.title;
+        cardSub.textContent = t.sub;
+        btnText.textContent = t.btn;
+        usernameInput.placeholder = t.userPh;
+        passwordInput.placeholder = t.pwdPh;
+    }
+
+    // 切换模式：药丸滑动 + 内容淡出 → 换文案 → 淡入
+    function switchMode(next) {
+        if (switching || next === mode) return;
+        switching = true;
+        hideError();
+
+        Array.prototype.forEach.call(tabBtns, function (b) {
+            b.classList.toggle('on', b.getAttribute('data-mode') === next);
+        });
+        tabPill.classList.toggle('right', next === 'register');
+
+        Array.prototype.forEach.call(swapEls, function (el) { el.classList.add('out'); });
+
+        setTimeout(function () {
+            mode = next;
+            applyMode(next);
+            Array.prototype.forEach.call(swapEls, function (el) { el.classList.remove('out'); });
+            setTimeout(function () { switching = false; }, 240);
+        }, 190);
+    }
+
+    Array.prototype.forEach.call(tabBtns, function (b) {
+        b.addEventListener('click', function () { switchMode(b.getAttribute('data-mode')); });
+    });
+
+    applyMode(mode);
+
+    document.getElementById('togglePwd').addEventListener('click', function () {
+        var hidden = passwordInput.type === 'password';
+        passwordInput.type = hidden ? 'text' : 'password';
+        this.style.opacity = hidden ? '1' : '.5';
+    });
+
+    function showError(msg) {
+        errorText.textContent = msg;
+        errorBox.classList.add('show');
+        errorBox.style.animation = 'none';
+        void errorBox.offsetWidth;
+        errorBox.style.animation = '';
+    }
+
+    function hideError() {
+        errorBox.classList.remove('show');
+    }
+
+    function setLoading(loading) {
+        isSubmitting = loading;
+        submitBtn.disabled = loading;
+        submitBtn.classList.toggle('loading', loading);
+        btnText.textContent = loading ? MODE[mode].loading : MODE[mode].btn;
+    }
+
+    form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        if (isSubmitting || switching) return;
+
+        hideError();
+
+        var username = usernameInput.value.trim();
+        var password = passwordInput.value;
+
+        if (!username) { showError('请输入用户名'); usernameInput.focus(); return; }
+        if (!password) { showError('请输入密码'); passwordInput.focus(); return; }
+        // 注册模式额外做长度校验；登录只要求非空，避免旧账号被拦
+        if (mode === 'register') {
+            if (username.length < 2) { showError('用户名至少需要 2 个字符'); usernameInput.focus(); return; }
+            if (password.length < 6) { showError('密码长度不能少于 6 位'); passwordInput.focus(); return; }
+        }
+
+        setLoading(true);
+
+        var endpoint = mode === 'login' ? '/api/login' : '/api/register';
+
+        fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username: username, password: password })
+        }).then(function (response) {
+            return response.text().then(function (text) {
+                var data = null;
+                try { data = text ? JSON.parse(text) : null; } catch (e) { data = null; }
+                return { ok: response.ok, status: response.status, data: data };
+            });
+        }).then(function (result) {
+            if (result.ok) {
+                if (mode === 'login') {
+                    // 登录成功：直接进入数据大屏
+                    window.location.href = '/dashboard.html';
+                    return;
+                }
+                successMask.classList.add('show');
+                setTimeout(function () {
+                    window.location.href = '/dashboard.html';
+                }, 1500);
+                return;
+            }
+            var prefix = mode === 'login' ? '登录失败' : '注册失败';
+            var msg = (result.data && result.data.message)
+                ? result.data.message
+                : prefix + '（HTTP ' + result.status + '），请稍后重试';
+            showError(msg);
+            setLoading(false);
+        }).catch(function () {
+            showError('网络异常，无法连接服务器，请确认后端已启动');
+            setLoading(false);
+        });
+    });
+})();
+</script>
+</body>
+</html>

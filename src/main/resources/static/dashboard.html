@@ -1,0 +1,1586 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>数据大屏 · 中国天气质量大数据展示与分析系统</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<script>window.echarts || document.write('<script src="https://unpkg.com/echarts@5.5.0/dist/echarts.min.js"><\/script>');</script>
+<script>window.echarts || document.write('<script src="https://cdn.bootcdn.net/ajax/libs/echarts/5.5.0/echarts.min.js"><\/script>');</script>
+<script>window.echarts || document.write('<script src="https://cdn.staticfile.org/echarts/5.5.0/echarts.min.js"><\/script>');</script>
+<style>
+:root {
+    --bg-grad: linear-gradient(180deg, #e6f3ff 0%, #f3f9ff 45%, #ffffff 100%);
+    --blob-1: rgba(255,255,255,.9);
+    --blob-2: rgba(192,226,252,.45);
+    --blob-3: rgba(206,240,236,.4);
+    --text: #2b3b4e;
+    --title: #22374d;
+    --strong: #33526f;
+    --kpi-val: #24405c;
+    --body-text: #3d5a75;
+    --btn-text: #3d6d96;
+    --nav-text: #4a6b88;
+    --chip-text: #4a627a;
+    --now-text: #6f93b3;
+    --toast-text: #46617c;
+    --icon: #8fb0c9;
+    --muted: #93a9be;
+    --muted2: #9db4c8;
+    --placeholder: #a9c0d3;
+    --accent: #559fd9;
+    --accent-deep: #2f6fa8;
+    --focus-ring: #a9d3f2;
+    --accent-grad: linear-gradient(135deg,#7cbdeb,#559fd9);
+    --logo-grad: linear-gradient(145deg,#f2faff,#d8edff);
+    --logo-stroke: #4a93cc;
+    --border: #e6f1fb;
+    --border-soft: #e4f1fb;
+    --border-btn: #d9eafa;
+    --border-deep: #dcebf7;
+    --border-hover: #bcdcf4;
+    --border-active: #b9dcf5;
+    --rule: #e9f2fa;
+    --nav-bg: rgba(255,255,255,.72);
+    --seg-bg: rgba(238,246,254,.9);
+    --panel-bg: rgba(255,255,255,.76);
+    --card-bg: rgba(255,255,255,.78);
+    --btn-bg: rgba(255,255,255,.88);
+    --input-bg: #ffffff;
+    --pop-bg: #ffffff;
+    --chip-bg: #f7fbff;
+    --hover-bg: #f2f9ff;
+    --active-bg: #eff8ff;
+    --soft-bg: #eef7ff;
+    --toast-bg: rgba(255,255,255,.97);
+    --alert-bg: rgba(255,244,244,.94);
+    --alert-border: #f6d9dc;
+    --alert-text: #c0525c;
+    --kpi-grad: linear-gradient(135deg, rgba(240,249,255,.92), rgba(255,255,255,.82));
+    --bar-grad: linear-gradient(180deg,#9ad3f5,#6bb2e6);
+    --bar-on-grad: linear-gradient(180deg,#3f8fd0,#2f6fa8);
+    --range-grad: linear-gradient(90deg,#cbe6f9,#7cbdeb);
+}
+
+/* 深色模式：深空灰 / 深蓝 + 深色半透明毛玻璃 */
+body.dark-mode {
+    --bg-grad: linear-gradient(180deg, #091320 0%, #0c1a2a 45%, #0f2033 100%);
+    --blob-1: rgba(62,112,172,.16);
+    --blob-2: rgba(44,86,146,.20);
+    --blob-3: rgba(30,96,96,.16);
+    --text: #dfe9f6;
+    --title: #f2f8ff;
+    --strong: #e6f0fb;
+    --kpi-val: #ffffff;
+    --body-text: #c2d5e9;
+    --btn-text: #b8d3ea;
+    --nav-text: #a6c0d9;
+    --chip-text: #b3c9de;
+    --now-text: #8fb0cc;
+    --toast-text: #dbe9f7;
+    --icon: #7fa0bd;
+    --muted: #8aa3bb;
+    --muted2: #7d97b0;
+    --placeholder: #6c849c;
+    --accent: #5aa9e6;
+    --accent-deep: #7cc0f0;
+    --focus-ring: rgba(126,196,242,.55);
+    --accent-grad: linear-gradient(135deg,#4f9fe0,#2f7fc0);
+    --logo-grad: linear-gradient(145deg, rgba(62,112,172,.34), rgba(30,60,100,.46));
+    --logo-stroke: #8cc7ee;
+    --border: rgba(120,170,220,.18);
+    --border-soft: rgba(120,170,220,.14);
+    --border-btn: rgba(120,170,220,.26);
+    --border-deep: rgba(120,170,220,.30);
+    --border-hover: rgba(140,190,240,.44);
+    --border-active: rgba(140,190,240,.55);
+    --rule: rgba(255,255,255,.08);
+    --nav-bg: rgba(17,30,46,.72);
+    --seg-bg: rgba(9,19,32,.62);
+    --panel-bg: rgba(18,32,49,.66);
+    --card-bg: rgba(20,36,55,.72);
+    --btn-bg: rgba(30,50,74,.70);
+    --input-bg: rgba(11,21,34,.70);
+    --pop-bg: rgba(16,29,45,.98);
+    --chip-bg: rgba(28,46,68,.55);
+    --hover-bg: rgba(46,74,106,.55);
+    --active-bg: rgba(52,86,124,.50);
+    --soft-bg: rgba(46,90,140,.30);
+    --toast-bg: rgba(16,29,45,.97);
+    --alert-bg: rgba(64,26,34,.80);
+    --alert-border: rgba(220,120,135,.35);
+    --alert-text: #f08a96;
+    --kpi-grad: linear-gradient(135deg, rgba(26,46,70,.85), rgba(18,33,51,.70));
+    --bar-grad: linear-gradient(180deg,#4f86b8,#2f628f);
+    --bar-on-grad: linear-gradient(180deg,#6fc3ff,#3f8fd0);
+    --range-grad: linear-gradient(90deg,#2f6fa8,#5aa9e6);
+}
+
+/* ---------- 主题切换按钮 ---------- */
+.theme-btn { width: 38px; height: 38px; padding: 0; justify-content: center; border-radius: 12px; }
+.theme-btn svg {
+    width: 34px; height: 34px; stroke: var(--logo-stroke); fill: none;
+    stroke-width: 1.15; stroke-linecap: round; stroke-linejoin: round;
+}
+.theme-btn .ico-sun { display: none; }
+body.dark-mode .theme-btn .ico-moon { display: none; }
+body.dark-mode .theme-btn .ico-sun { display: block; stroke: #ffd479; }
+
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px 20px 18px;
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: var(--text);
+    background: var(--bg-grad);
+}
+
+.circle { position: fixed; border-radius: 50%; filter: blur(70px); pointer-events: none; }
+.circle-1 { width: 420px; height: 420px; background: var(--blob-1); top: -130px; left: -50px; }
+.circle-2 { width: 340px; height: 340px; background: var(--blob-2); top: 10%; right: -80px; }
+.circle-3 { width: 280px; height: 280px; background: var(--blob-3); bottom: -70px; left: 36%; }
+
+/* ---------- 统一导航栏 ---------- */
+.navbar {
+    position: relative; z-index: 20; flex: 0 0 auto;
+    display: flex; align-items: center; gap: 16px; height: 50px; padding: 0 15px;
+    background: var(--nav-bg); border: 1px solid var(--border); border-radius: 15px;
+    backdrop-filter: blur(14px); box-shadow: 0 6px 20px rgba(120,168,214,.10);
+}
+.nav-brand { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 0 1 auto; text-decoration: none; }
+.nav-brand > span:last-child { min-width: 0; }
+.nav-logo {
+    width: 38px; height: 38px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 12px;
+    background: var(--logo-grad); border: 1px solid var(--border-deep);
+}
+.nav-logo svg { display: block; width: 30px; height: 30px; stroke: var(--logo-stroke); fill: none; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+.nav-brand b { display: block; font-size: 15px; font-weight: 700; color: var(--title); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nav-brand i { display: block; font-style: normal; font-size: 8px; letter-spacing: 2px; color: var(--muted2); margin-top: 2px; }
+.nav-links {
+    display: flex; align-items: center; gap: 3px; flex: 0 0 auto; padding: 3px;
+    background: var(--seg-bg); border-radius: 11px;
+}
+.nav-link {
+    padding: 5px 14px; font-size: 12.5px; color: var(--nav-text); border: 0; background: transparent;
+    font-family: inherit; border-radius: 8px; white-space: nowrap; cursor: pointer; transition: all .18s;
+}
+.nav-link:hover { background: var(--hover-bg); color: var(--accent-deep); }
+.nav-link.active { background: var(--accent-grad); color: #fff; font-weight: 600; box-shadow: 0 4px 12px rgba(85,159,217,.30); }
+.nav-actions { display: flex; align-items: center; gap: 10px; margin-left: auto; flex: 0 0 auto; }
+.now { text-align: right; font-size: 11px; color: var(--now-text); line-height: 1.3; white-space: nowrap; }
+.now .time { font-size: 15px; font-weight: 600; color: var(--strong); font-variant-numeric: tabular-nums; }
+
+.btn {
+    display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 13px;
+    font-size: 12px; color: var(--btn-text); text-decoration: none;
+    background: var(--btn-bg); border: 1px solid var(--border-btn); border-radius: 10px; cursor: pointer;
+    transition: all .2s;
+}
+.btn:hover { background: var(--hover-bg); border-color: var(--border-hover); transform: translateY(-1px); }
+
+/* ---------- 重污染预警跑马灯 ---------- */
+.alert-bar {
+    display: none; align-items: center; gap: 9px; flex: 0 0 auto;
+    height: 30px; padding: 0 13px; overflow: hidden;
+    background: var(--alert-bg); border: 1px solid var(--alert-border); border-radius: 10px;
+    box-shadow: 0 4px 14px rgba(214,132,138,.10);
+}
+.alert-bar.show { display: flex; }
+.alert-badge {
+    width: 15px; height: 15px; flex: 0 0 auto; display: grid; place-items: center;
+    border-radius: 50%; background: #d9697a; color: #fff;
+    font-size: 10px; font-weight: 700; line-height: 1;
+}
+.alert-view { flex: 1 1 auto; min-width: 0; overflow: hidden; }
+.alert-track { display: flex; width: max-content; animation: alertScroll 32s linear infinite; }
+.alert-run { white-space: nowrap; font-size: 12px; color: var(--alert-text); letter-spacing: .3px; }
+@keyframes alertScroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+/* ---------- 智能健康建议 ---------- */
+.kpi-advice { flex: 1.55 1 0; background: var(--kpi-grad); }
+.kpi-advice::before { background: var(--adv, linear-gradient(180deg,#7ec8c8,#6bb2e6)); }
+.advice-text { margin-top: 3px; font-size: 11.5px; line-height: 1.55; color: var(--body-text); }
+.advice-text b { font-weight: 600; }
+.advice-foot { margin-top: 3px; font-size: 9px; color: var(--muted2); }
+
+/* ---------- 城市条 ---------- */
+.citybar {
+    position: relative; z-index: 10; flex: 0 0 auto; align-self: flex-start;
+    display: flex; align-items: center; gap: 10px; padding: 5px 14px 5px 12px;
+    background: var(--nav-bg); border: 1px solid var(--border); border-radius: 13px;
+    backdrop-filter: blur(10px);
+}
+.citybar .label { font-size: 11px; color: var(--muted); white-space: nowrap; }
+.chips { flex: 1 1 auto; min-width: 0; display: flex; gap: 7px; overflow-x: auto; }
+.chips::-webkit-scrollbar { display: none; }
+.chip {
+    padding: 4px 11px; white-space: nowrap; font-size: 12px; color: var(--chip-text);
+    background: var(--chip-bg); border: 1px solid var(--border-soft); border-radius: 999px; cursor: pointer; transition: all .18s;
+}
+.chip:hover { background: var(--hover-bg); border-color: var(--border-hover); color: var(--accent-deep); }
+.chip.on { background: var(--accent-grad); border-color: transparent; color: #fff; font-weight: 600; }
+
+/* ---------- 城市搜索框 ---------- */
+.search { position: relative; flex: 0 0 auto; }
+.search-inner {
+    display: flex; align-items: center; gap: 7px; height: 32px; width: 210px;
+    padding: 0 5px 0 11px; background: var(--input-bg); border: 1px solid var(--border-soft); border-radius: 10px;
+    transition: border-color .2s, box-shadow .2s;
+}
+.search-inner:focus-within { border-color: var(--focus-ring); box-shadow: 0 0 0 3px rgba(126,196,242,.15); }
+.search-inner .ico { width: 15px; height: 15px; flex: 0 0 auto; stroke: var(--icon); fill: none; stroke-width: 1.9; stroke-linecap: round; }
+.search-inner input {
+    flex: 1 1 auto; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent;
+    font-family: inherit; font-size: 12px; color: var(--strong);
+}
+.search-inner input::placeholder { color: var(--placeholder); }
+.search-go {
+    flex: 0 0 auto; height: 22px; padding: 0 9px; border: 0; border-radius: 7px; cursor: pointer;
+    font-family: inherit; font-size: 11px; color: #fff;
+    background: var(--accent-grad); transition: filter .2s;
+}
+.search-go:hover { filter: brightness(1.06); }
+
+.sug-list {
+    position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 60;
+    display: none; max-height: 264px; overflow-y: auto; padding: 5px;
+    background: var(--pop-bg); border: 1px solid var(--border-soft); border-radius: 11px;
+    box-shadow: 0 16px 36px rgba(88,133,177,.22);
+}
+.sug-list.show { display: block; }
+.sug-list::-webkit-scrollbar { width: 3px; }
+.sug-list::-webkit-scrollbar-thumb { background: var(--border-deep); border-radius: 3px; }
+.sug-item { display: flex; align-items: center; gap: 7px; padding: 7px 9px; border-radius: 8px; cursor: pointer; font-size: 12px; color: var(--body-text); }
+.sug-item:hover, .sug-item.active { background: var(--hover-bg); color: var(--accent-deep); }
+.sug-item .dot { width: 6px; height: 6px; border-radius: 50%; flex: 0 0 auto; }
+.sug-item .nm { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sug-item .nm em { font-style: normal; color: var(--accent); }
+.sug-item .aq { margin-left: auto; flex: 0 0 auto; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.sug-empty { padding: 11px 8px; text-align: center; font-size: 11px; color: var(--placeholder); }
+
+/* ---------- 居中提示弹窗 ---------- */
+.toast {
+    position: fixed; left: 50%; top: 50%; z-index: 99;
+    transform: translate(-50%,-50%) scale(.94);
+    padding: 15px 26px; font-size: 13px; color: var(--toast-text); border-radius: 14px;
+    background: var(--toast-bg); border: 1px solid var(--border-soft);
+    box-shadow: 0 22px 52px rgba(88,133,177,.26); backdrop-filter: blur(10px);
+    opacity: 0; pointer-events: none; transition: opacity .22s, transform .22s;
+}
+.toast.show { opacity: 1; transform: translate(-50%,-50%) scale(1); }
+
+/* ---------- Tab 内容区 ---------- */
+.tab-view.hidden { display: none; }
+/* 搜索框、热门城市、预警条只在实时大屏显示 */
+body:not([data-tab="dash"]) .alert-bar,
+body:not([data-tab="dash"]) .citybar,
+body:not([data-tab="dash"]) .search,
+body:not([data-tab="dash"]) #refreshBtn { display: none; }
+
+/* ---------- 三列布局（纯数字定位，不使用命名区域） ---------- */
+.wrap {
+    position: relative; z-index: 2; flex: 1 1 auto; min-height: 0;
+    display: grid;
+    grid-template-columns: 300px minmax(0,1fr) 330px;
+    grid-template-rows: 1.35fr 1fr;
+    gap: 14px;
+}
+
+.panel {
+    display: flex; flex-direction: column; min-height: 0; min-width: 0;
+    padding: 13px 15px 11px;
+    background: var(--panel-bg); border: 1px solid var(--border); border-radius: 16px;
+    backdrop-filter: blur(12px);
+}
+.panel h2 { flex: 0 0 auto; display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; color: var(--strong); padding-bottom: 8px; }
+.panel h2::before { content: ""; width: 3px; height: 12px; border-radius: 2px; background: linear-gradient(180deg,#8cc7ee,#7ec8c8); }
+.panel h2 .hint { margin-left: auto; font-size: 10px; font-weight: 400; color: var(--muted); }
+.chart { flex: 1 1 auto; min-height: 0; }
+.tip { position: absolute; inset: 44px 15px 14px; display: none; align-items: center; justify-content: center; font-size: 12px; color: var(--muted); }
+.tip.show { display: flex; }
+
+/* 左列：4 张 KPI，纵向铺满两行高度 */
+.col-kpi { grid-column: 1; grid-row: 1 / 3; display: flex; flex-direction: column; gap: 10px; }
+.kpi {
+    flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; justify-content: center;
+    padding: 10px 14px; border-radius: 14px; position: relative; overflow: hidden;
+    background: var(--card-bg); border: 1px solid var(--border);
+}
+.kpi::before { content: ""; position: absolute; left: 0; top: 0; width: 3px; height: 100%; background: linear-gradient(180deg,#6bb2e6,rgba(126,200,200,.5)); }
+.kpi-label { font-size: 11px; color: var(--muted); }
+.kpi-value { font-size: 30px; font-weight: 700; color: var(--kpi-val); line-height: 1.2; font-variant-numeric: tabular-nums; }
+.kpi-value .unit { font-size: 11px; font-weight: 400; color: var(--muted); margin-left: 4px; }
+.kpi-foot { font-size: 10px; color: var(--muted); }
+.tag { display: inline-block; margin-left: 6px; font-size: 9px; padding: 2px 8px; border-radius: 999px; vertical-align: 2px; color: var(--accent); background: var(--soft-bg); border: 1px solid var(--border-soft); }
+
+/* 中列：上地图、下 24 小时趋势 */
+.panel-map { grid-column: 2; grid-row: 1; }
+.panel-trend { grid-column: 2; grid-row: 2; }
+
+/* 右列：上雷达、下城市列表 */
+.panel-radar { grid-column: 3; grid-row: 1; }
+.panel-list { grid-column: 3; grid-row: 2; }
+
+.city-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; padding-right: 2px; }
+.city-list::-webkit-scrollbar { width: 3px; }
+.city-list::-webkit-scrollbar-thumb { background: var(--border-deep); border-radius: 3px; }
+.city-item {
+    display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 10px;
+    background: var(--chip-bg); border: 1px solid var(--border-soft); cursor: pointer; transition: all .18s;
+}
+.city-item:hover { background: var(--hover-bg); border-color: var(--border-hover); transform: translateX(2px); }
+.city-item.on { background: var(--active-bg); border-color: var(--border-active); }
+.city-item .name { font-size: 12px; font-weight: 600; color: var(--strong); }
+.city-item .aqi { margin-left: auto; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.city-item .lv { font-size: 9px; padding: 2px 7px; border-radius: 999px; }
+
+/* ---------- 提示条 ---------- */
+.banner {
+    position: fixed; left: 50%; transform: translateX(-50%); top: 12px; z-index: 20;
+    display: none; padding: 8px 16px; font-size: 12px; border-radius: 11px;
+    color: var(--alert-text); background: var(--alert-bg); border: 1px solid var(--alert-border);
+}
+.banner.show { display: block; }
+
+/* ---------- 双城对比 ---------- */
+.cmp-wrap { position: relative; z-index: 2; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 14px; }
+.cmp-wrap .panel { flex: 1 1 auto; }
+.cmp-bar {
+    flex: 0 0 auto; display: flex; align-items: center; justify-content: center; gap: 14px;
+    padding: 13px 18px; background: var(--panel-bg); border: 1px solid var(--border);
+    border-radius: 16px; backdrop-filter: blur(12px);
+}
+.pick { display: flex; align-items: center; gap: 8px; }
+.pick label { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.pick select {
+    height: 34px; min-width: 160px; max-width: 220px; padding: 0 10px;
+    font-family: inherit; font-size: 13px; color: var(--strong);
+    background: var(--input-bg); border: 1px solid var(--border-btn); border-radius: 10px; cursor: pointer; outline: none;
+    transition: border-color .2s, box-shadow .2s;
+}
+.pick select:focus { border-color: var(--focus-ring); box-shadow: 0 0 0 3px rgba(126,196,242,.15); }
+.vs { font-size: 12px; font-weight: 700; color: var(--muted2); letter-spacing: 1px; }
+.go {
+    height: 34px; padding: 0 20px; border: 0; border-radius: 10px; cursor: pointer;
+    font-family: inherit; font-size: 13px; color: #fff;
+    background: var(--accent-grad);
+    box-shadow: 0 6px 16px rgba(85,159,217,.28); transition: transform .18s, filter .18s;
+}
+.go:hover { transform: translateY(-1px); filter: brightness(1.05); }
+.scores { display: flex; align-items: center; gap: 8px; margin-left: 8px; }
+.score {
+    padding: 6px 12px; border-radius: 10px; font-size: 12px; color: var(--nav-text); white-space: nowrap;
+    background: var(--chip-bg); border: 1px solid var(--border-soft);
+}
+.score b { font-size: 17px; margin-left: 5px; font-variant-numeric: tabular-nums; }
+
+/* ---------- 历史回放 ---------- */
+.his-wrap { position: relative; z-index: 2; flex: 1 1 auto; min-height: 0; }
+.his-card {
+    height: 100%; display: flex; flex-direction: column; gap: 12px; padding: 18px 26px 20px;
+    background: var(--panel-bg); border: 1px solid var(--border); border-radius: 18px;
+    backdrop-filter: blur(12px);
+}
+.his-head { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.his-title h2 { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; color: var(--strong); }
+.his-title h2::before { content: ""; width: 3px; height: 14px; border-radius: 2px; background: linear-gradient(180deg,#8cc7ee,#7ec8c8); }
+.his-title p { margin-top: 5px; font-size: 11px; color: var(--muted2); }
+.his-stage { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; padding: 8px 0 2px; }
+.his-date { font-size: 12px; color: var(--muted); letter-spacing: 1px; font-variant-numeric: tabular-nums; }
+.his-aqi {
+    font-size: 104px; font-weight: 800; line-height: 1.05; letter-spacing: -3px;
+    font-variant-numeric: tabular-nums; transition: color .25s;
+    text-shadow: 0 8px 28px rgba(120,168,214,.18);
+}
+.his-aqi .unit { font-size: 14px; font-weight: 500; color: var(--muted2); letter-spacing: 0; margin-left: 8px; }
+.his-level {
+    margin-top: 4px; padding: 3px 14px; font-size: 12px; border-radius: 999px;
+    border: 1px solid transparent; transition: all .25s;
+}
+.his-bars { flex: 1 1 auto; min-height: 0; display: flex; align-items: flex-end; gap: 5px; padding: 4px 2px 0; }
+.bar {
+    flex: 1 1 0; min-width: 0; border-radius: 4px 4px 2px 2px; cursor: pointer;
+    background: var(--bar-grad); opacity: .42;
+    transition: opacity .18s, transform .18s;
+}
+.bar:hover { opacity: .85; }
+.bar.on { opacity: 1; background: var(--bar-on-grad); transform: translateY(-2px); }
+.his-slider { flex: 0 0 auto; display: flex; align-items: center; gap: 14px; padding: 2px 2px 0; }
+.his-slider span { font-size: 10px; color: var(--muted2); white-space: nowrap; }
+.his-slider input[type="range"] {
+    flex: 1 1 auto; -webkit-appearance: none; appearance: none;
+    height: 6px; border-radius: 999px; outline: none; cursor: pointer;
+    background: var(--range-grad);
+}
+.his-slider input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 3px solid var(--accent);
+    box-shadow: 0 4px 12px rgba(85,159,217,.35); transition: transform .15s;
+}
+.his-slider input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.12); }
+.his-slider input[type="range"]::-moz-range-thumb {
+    width: 15px; height: 15px; border-radius: 50%; background: #fff; border: 3px solid var(--accent);
+    box-shadow: 0 4px 12px rgba(85,159,217,.35);
+}
+</style>
+</head>
+<body data-tab="dash">
+<div class="circle circle-1"></div>
+<div class="circle circle-2"></div>
+<div class="circle circle-3"></div>
+
+<nav class="navbar">
+    <a class="nav-brand" href="dashboard.html">
+        <span class="nav-logo">
+            <svg viewBox="2 4.5 15.5 17"><path d="M3 17h11a3 3 0 1 0-3-3"/><path d="M6 11h8a3 3 0 1 0-3-3"/><path d="M3 21h13"/></svg>
+        </span>
+        <span>
+            <b>中国天气质量大数据展示与分析系统</b>
+            <i>AIR QUALITY DASHBOARD</i>
+        </span>
+    </a>
+    <div class="nav-links">
+        <button class="nav-link active" data-tab="dash">实时大屏</button>
+        <button class="nav-link" data-tab="compare">双城对比</button>
+        <button class="nav-link" data-tab="history">历史回放</button>
+    </div>
+    <div class="nav-actions">
+        <button class="btn theme-btn" id="themeBtn" title="切换浅色 / 深色">
+            <svg class="ico-moon" viewBox="3 3 18 18"><path d="M20.5 13.2A8.5 8.5 0 1 1 10.8 3.5a6.8 6.8 0 0 0 9.7 9.7z"/></svg>
+            <svg class="ico-sun" viewBox="2 2 20 20"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.1M12 19.3v2.1M2.6 12h2.1M19.3 12h2.1M5.4 5.4l1.5 1.5M17.1 17.1l1.5 1.5M18.6 5.4l-1.5 1.5M6.9 17.1l-1.5 1.5"/></svg>
+        </button>
+        <div class="search">
+            <div class="search-inner">
+                <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+                <input id="searchInput" type="text" placeholder="请输入城市名搜索" autocomplete="off" spellcheck="false">
+                <button class="search-go" id="searchGo">搜索</button>
+            </div>
+            <div class="sug-list" id="sugList"></div>
+        </div>
+        <div class="now">
+            <div class="time" id="clock">--:--:--</div>
+            <div id="today">----</div>
+        </div>
+        <button class="btn" id="refreshBtn">刷新数据</button>
+        <button class="btn" id="logoutBtn">退出</button>
+    </div>
+</nav>
+
+<div class="alert-bar" id="alertBar">
+    <span class="alert-badge">!</span>
+    <div class="alert-view"><div class="alert-track" id="alertTrack"></div></div>
+</div>
+
+<div class="citybar">
+    <span class="label">热门城市</span>
+    <div class="chips" id="chips"></div>
+</div>
+
+<main class="wrap tab-view" id="view-dash">
+    <aside class="col-kpi">
+        <div class="kpi">
+            <div class="kpi-label">当前城市</div>
+            <div class="kpi-value" id="kpiCity" style="font-size:22px">武汉</div>
+            <div class="kpi-foot" id="kpiSource">内置演示数据</div>
+        </div>
+        <div class="kpi kpi-advice" id="adviceCard">
+            <div class="kpi-label">智能健康建议</div>
+            <div class="advice-text" id="adviceText">--</div>
+            <div class="advice-foot" id="adviceFoot">依据当前城市 AQI 生成</div>
+        </div>
+        <div class="kpi">
+            <div class="kpi-label">AQI 指数</div>
+            <div class="kpi-value"><span id="kpiAqi">--</span><span class="unit">/ 500</span></div>
+            <div class="kpi-foot"><span id="kpiLevel">--</span><span class="tag" id="kpiLevelTag">空气质量</span></div>
+        </div>
+        <div class="kpi">
+            <div class="kpi-label">PM2.5</div>
+            <div class="kpi-value"><span id="kpiPm25">--</span><span class="unit">μg/m³</span></div>
+            <div class="kpi-foot">细颗粒物浓度</div>
+        </div>
+        <div class="kpi">
+            <div class="kpi-label">PM10</div>
+            <div class="kpi-value"><span id="kpiPm10">--</span><span class="unit">μg/m³</span></div>
+            <div class="kpi-foot">可吸入颗粒物浓度</div>
+        </div>
+    </aside>
+
+    <section class="panel panel-map">
+        <h2>全国空气质量分布<span class="hint">越蓝空气越好</span></h2>
+        <div class="chart" id="mapChart"></div>
+        <div class="tip" id="mapTip">地图加载中…（需联网获取中国地图数据）</div>
+    </section>
+
+    <section class="panel panel-trend">
+        <h2>24 小时 AQI 趋势<span class="hint" id="trendHint">武汉</span></h2>
+        <div class="chart" id="trendChart"></div>
+    </section>
+
+    <section class="panel panel-radar">
+        <h2>污染物雷达<span class="hint" id="radarHint">武汉</span></h2>
+        <div class="chart" id="radarChart"></div>
+    </section>
+
+    <section class="panel panel-list">
+        <h2>城市空气质量<span class="hint">点击切换</span></h2>
+        <div class="city-list" id="cityList"></div>
+    </section>
+</main>
+
+<!-- ==================== 模块二：双城对比 ==================== -->
+<main class="cmp-wrap tab-view hidden" id="view-compare">
+    <section class="cmp-bar">
+        <div class="pick">
+            <label for="cityA">A 城市</label>
+            <select id="cityA"></select>
+        </div>
+        <span class="vs">VS</span>
+        <div class="pick">
+            <label for="cityB">B 城市</label>
+            <select id="cityB"></select>
+        </div>
+        <button class="go" id="compareBtn">开始对比</button>
+        <div class="scores" id="scores"></div>
+    </section>
+    <section class="panel">
+        <h2>24 小时 AQI 走势对比<span class="hint" id="cmpHint">正在加载城市…</span></h2>
+        <div class="chart" id="cmpChart"></div>
+    </section>
+</main>
+
+<!-- ==================== 模块三：历史回放 ==================== -->
+<main class="his-wrap tab-view hidden" id="view-history">
+    <section class="his-card">
+        <header class="his-head">
+            <div class="his-title">
+                <h2>历史空气质量回放</h2>
+                <p>拖动下方时间轴，查看过去 30 天的 AQI 变化</p>
+            </div>
+            <div class="pick">
+                <label for="hisCity">城市</label>
+                <select id="hisCity"></select>
+            </div>
+        </header>
+        <div class="his-stage">
+            <div class="his-date" id="hisDate">----</div>
+            <div class="his-aqi" id="hisAqi">--<span class="unit">AQI</span></div>
+            <div class="his-level" id="hisLevel">--</div>
+        </div>
+        <div class="his-bars" id="hisBars"></div>
+        <div class="his-slider">
+            <span>30 天前</span>
+            <input type="range" id="hisRange" min="0" max="29" value="29" step="1">
+            <span>今天</span>
+        </div>
+    </section>
+</main>
+
+<div class="banner" id="banner"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+    'use strict';
+
+    var CITIES = [
+        { name:'武汉',   province:'湖北', lng:114.30, lat:30.59, aqi:45,  pm25:26, pm10:48,  so2:9,  no2:38, co:0.8, o3:96 },
+        { name:'成都',   province:'四川', lng:104.07, lat:30.57, aqi:78,  pm25:52, pm10:88,  so2:12, no2:45, co:1.0, o3:110 },
+        { name:'重庆',   province:'重庆', lng:106.55, lat:29.56, aqi:85,  pm25:58, pm10:96,  so2:14, no2:48, co:1.1, o3:105 },
+        { name:'西安',   province:'陕西', lng:108.94, lat:34.34, aqi:108, pm25:68, pm10:112, so2:16, no2:50, co:1.2, o3:118 },
+        { name:'杭州',   province:'浙江', lng:120.15, lat:30.27, aqi:48,  pm25:26, pm10:48,  so2:7,  no2:30, co:0.7, o3:92 },
+        { name:'厦门',   province:'福建', lng:118.09, lat:24.48, aqi:35,  pm25:18, pm10:34,  so2:6,  no2:24, co:0.6, o3:80 },
+        { name:'青岛',   province:'山东', lng:120.38, lat:36.07, aqi:55,  pm25:30, pm10:56,  so2:8,  no2:32, co:0.7, o3:90 },
+        { name:'三亚',   province:'海南', lng:109.51, lat:18.25, aqi:25,  pm25:12, pm10:24,  so2:4,  no2:16, co:0.5, o3:70 },
+        { name:'丽江',   province:'云南', lng:100.23, lat:26.86, aqi:30,  pm25:15, pm10:28,  so2:5,  no2:18, co:0.5, o3:75 },
+        { name:'长沙',   province:'湖南', lng:112.94, lat:28.23, aqi:72,  pm25:46, pm10:82,  so2:11, no2:42, co:0.95,o3:100 },
+        { name:'南京',   province:'江苏', lng:118.80, lat:32.06, aqi:68,  pm25:42, pm10:76,  so2:10, no2:40, co:0.9, o3:96 },
+        { name:'桂林',   province:'广西', lng:110.29, lat:25.27, aqi:40,  pm25:22, pm10:38,  so2:6,  no2:22, co:0.6, o3:84 },
+        { name:'北京',   province:'北京', lng:116.41, lat:39.90, aqi:65,  pm25:35, pm10:70,  so2:10, no2:44, co:0.9, o3:98 },
+        { name:'上海',   province:'上海', lng:121.47, lat:31.23, aqi:45,  pm25:20, pm10:40,  so2:8,  no2:34, co:0.7, o3:88 },
+        { name:'石家庄', province:'河北', lng:114.51, lat:38.04, aqi:120, pm25:95, pm10:150, so2:20, no2:55, co:1.4, o3:120 }
+    ];
+
+    /* 顶部快捷入口：只保留 8 个常用热门城市 */
+    var HOT = ['武汉','成都','重庆','西安','杭州','北京','上海','南京'];
+
+    /*
+     * 小众城市坐标表
+     * 数据库只有城市名和 AQI，没有经纬度；靠这张表把搜索到的城市定位到地图上。
+     * 没收录的城市也能搜索并刷新图表，只是不会在地图上打点。
+     */
+    var GEO_EXTRA = {
+        '大理':     { province:'云南',   lng:100.27, lat:25.61 },
+        '拉萨':     { province:'西藏',   lng:91.14,  lat:29.65 },
+        '西宁':     { province:'青海',   lng:101.78, lat:36.62 },
+        '敦煌':     { province:'甘肃',   lng:94.66,  lat:40.14 },
+        '喀什':     { province:'新疆',   lng:75.99,  lat:39.47 },
+        '香格里拉': { province:'云南',   lng:99.71,  lat:27.83 },
+        '稻城':     { province:'四川',   lng:100.30, lat:29.04 },
+        '林芝':     { province:'西藏',   lng:94.36,  lat:29.65 },
+        '张家界':   { province:'湖南',   lng:110.48, lat:29.13 },
+        '婺源':     { province:'江西',   lng:117.86, lat:29.25 },
+        '阳朔':     { province:'广西',   lng:110.50, lat:24.78 },
+        '凤凰':     { province:'湖南',   lng:109.60, lat:27.95 },
+        '平遥':     { province:'山西',   lng:112.18, lat:37.20 },
+        '漠河':     { province:'黑龙江', lng:122.54, lat:52.97 },
+        '满洲里':   { province:'内蒙古', lng:117.38, lat:49.60 },
+        '伊宁':     { province:'新疆',   lng:81.32,  lat:43.92 },
+        '布尔津':   { province:'新疆',   lng:86.70,  lat:47.70 },
+        '九寨沟':   { province:'四川',   lng:103.92, lat:33.26 },
+        '宁蒗':     { province:'云南',   lng:100.85, lat:27.28 },
+        '乌兰':     { province:'青海',   lng:98.48,  lat:36.93 },
+        '额济纳旗': { province:'内蒙古', lng:101.07, lat:41.95 },
+        '合作':     { province:'甘肃',   lng:102.91, lat:35.00 },
+        '霞浦':     { province:'福建',   lng:120.01, lat:26.89 },
+        '北海':     { province:'广西',   lng:109.12, lat:21.48 },
+        '恩施':     { province:'湖北',   lng:109.49, lat:30.27 },
+        '神农架':   { province:'湖北',   lng:110.68, lat:31.74 },
+        '阿尔山':   { province:'内蒙古', lng:119.94, lat:47.18 },
+        '根河':     { province:'内蒙古', lng:121.52, lat:50.78 },
+        '抚远':     { province:'黑龙江', lng:134.31, lat:48.37 },
+        '康定':     { province:'四川',   lng:101.96, lat:30.05 },
+        '若尔盖':   { province:'四川',   lng:102.96, lat:33.58 },
+        '张掖':     { province:'甘肃',   lng:100.45, lat:38.93 },
+        '嘉峪关':   { province:'甘肃',   lng:98.29,  lat:39.77 },
+        '吐鲁番':   { province:'新疆',   lng:89.19,  lat:42.95 },
+        '阿勒泰':   { province:'新疆',   lng:88.14,  lat:47.85 },
+        '日喀则':   { province:'西藏',   lng:88.88,  lat:29.27 },
+        '昌都':     { province:'西藏',   lng:97.17,  lat:31.14 },
+        '甘孜':     { province:'四川',   lng:99.99,  lat:31.63 },
+        '阿坝':     { province:'四川',   lng:101.71, lat:32.90 },
+        '凯里':     { province:'贵州',   lng:107.98, lat:26.58 },
+        '荔波':     { province:'贵州',   lng:107.88, lat:25.41 },
+        '兴义':     { province:'贵州',   lng:104.90, lat:25.09 },
+        '崇左':     { province:'广西',   lng:107.36, lat:22.40 },
+        '三沙':     { province:'海南',   lng:112.34, lat:16.83 },
+        '五指山':   { province:'海南',   lng:109.52, lat:18.78 },
+        '井冈山':   { province:'江西',   lng:114.17, lat:26.75 },
+        '武夷山':   { province:'福建',   lng:118.04, lat:27.76 },
+        '黄山':     { province:'安徽',   lng:118.17, lat:30.13 },
+        '舟山':     { province:'浙江',   lng:122.21, lat:29.99 },
+        '淳安':     { province:'浙江',   lng:119.04, lat:29.61 },
+        '连云港':   { province:'江苏',   lng:119.22, lat:34.60 },
+        '威海':     { province:'山东',   lng:122.12, lat:37.51 },
+        '安图':     { province:'吉林',   lng:128.90, lat:42.58 },
+        '延吉':     { province:'吉林',   lng:129.51, lat:42.89 },
+        '呼伦贝尔': { province:'内蒙古', lng:119.77, lat:49.22 },
+        '锡林浩特': { province:'内蒙古', lng:116.09, lat:43.94 },
+        '邢台':     { province:'河北',   lng:114.51, lat:37.07 },
+        '邯郸':     { province:'河北',   lng:114.49, lat:36.61 }
+    };
+
+    var LEVELS = [
+        { max:50,  name:'优',      color:'#7ec8a9', deep:'#43a97e' },
+        { max:100, name:'良',      color:'#e8c97e', deep:'#c9a03c' },
+        { max:150, name:'轻度污染', color:'#e5ac84', deep:'#cf7f48' },
+        { max:200, name:'中度污染', color:'#d99a9a', deep:'#c26b6b' },
+        { max:300, name:'重度污染', color:'#b995a4', deep:'#9b6377' },
+        { max:9999,name:'严重污染', color:'#9c8489', deep:'#7a5b62' }
+    ];
+
+    /* 智能健康建议文案：按 AQI 区间匹配 */
+    var ADVICE = [
+        { max:50,  title:'空气清新', text:'适合户外活动，建议开窗通风，可以放心慢跑或骑行。' },
+        { max:100, title:'可以接受', text:'大部分人可正常户外活动，敏感人群减少长时间剧烈运动。' },
+        { max:150, title:'轻度污染', text:'儿童、老人及心肺疾病患者减少外出，外出建议佩戴口罩。' },
+        { max:200, title:'中度污染', text:'建议减少户外运动，关闭门窗，敏感人群尽量留在室内。' },
+        { max:300, title:'重度污染', text:'尽量避免外出，必须外出请佩戴 N95 口罩并缩短停留时间。' },
+        { max:9999,title:'严重污染', text:'避免一切户外活动，关好门窗并开启空气净化设备。' }
+    ];
+
+    var state = { selected:'武汉', charts:{}, geo:null };
+
+    /*
+     * 图表配色：浅色 / 深色两套
+     * 切换主题时所有 ECharts 实例都会按当前配色重绘（见 applyChartTheme）
+     */
+    var CHART_THEME = {
+        light: {
+            axisLabel: '#9db2c6', axisLine: '#e9f2fa', splitLine: '#f2f8fd',
+            legendText: '#6b8199', text: '#33526f',
+            radarName: '#6b8199', radarSplit: '#eaf3fa', radarAxis: '#eff6fc',
+            radarArea: ['rgba(249,253,255,.75)', 'rgba(255,255,255,.2)'],
+            radarLine: '#7ec8c8', radarFill: 'rgba(126,200,200,.3)',
+            trendLine: '#6bb2e6', trendArea: ['rgba(107,178,230,.34)', 'rgba(107,178,230,.02)'],
+            cmpA: '#5b9bd5', cmpB: '#7ec8c8',
+            cmpAreaA: 'rgba(91,155,213,.30)', cmpAreaB: 'rgba(126,200,200,.28)',
+            mapArea: '#f4fafe', mapBorder: '#dcebf7', mapEmphasis: '#daecfb',
+            mapLabel: '#3c5064', mapRange: ['#2f6fa8', '#5b9bd5', '#96c6e8', '#c8e2f7', '#eaf5ff'],
+            visualText: '#93a9be', scatterBorder: '#ffffff',
+            tooltipBg: 'rgba(255,255,255,.96)', tooltipBorder: '#dbeaf7', tooltipText: '#3c5064',
+            tooltipShadow: 'box-shadow:0 8px 24px rgba(88,133,177,.18);border-radius:10px;'
+        },
+        dark: {
+            axisLabel: 'rgba(190,213,238,.68)', axisLine: 'rgba(160,200,240,.18)', splitLine: 'rgba(255,255,255,.07)',
+            legendText: '#a9c3dc', text: '#e8f2ff',
+            radarName: '#b7cbe3', radarSplit: 'rgba(150,190,230,.16)', radarAxis: 'rgba(150,190,230,.12)',
+            radarArea: ['rgba(90,140,200,.10)', 'rgba(255,255,255,.02)'],
+            radarLine: '#6fd6d6', radarFill: 'rgba(111,214,214,.26)',
+            trendLine: '#6fc3ff', trendArea: ['rgba(111,195,255,.30)', 'rgba(111,195,255,.02)'],
+            cmpA: '#6fb6f0', cmpB: '#6fd6d6',
+            cmpAreaA: 'rgba(111,182,240,.26)', cmpAreaB: 'rgba(111,214,214,.24)',
+            mapArea: '#1d3149', mapBorder: 'rgba(110,160,210,.28)', mapEmphasis: '#27455f',
+            mapLabel: '#dceaf9', mapRange: ['#2a6ea5', '#4b8fc4', '#6fadd8', '#9bc9ea', '#cfe8fb'],
+            visualText: '#b7cbe3', scatterBorder: '#0e1b2a',
+            tooltipBg: 'rgba(14,26,41,.94)', tooltipBorder: 'rgba(120,170,220,.32)', tooltipText: '#e8f2ff',
+            tooltipShadow: 'box-shadow:0 10px 28px rgba(0,0,0,.45);border-radius:10px;'
+        }
+    };
+
+    /* 当前主题对应的图表配色 */
+    function C() {
+        return document.body.classList.contains('dark-mode') ? CHART_THEME.dark : CHART_THEME.light;
+    }
+
+    function levelOf(aqi) {
+        for (var i = 0; i < LEVELS.length; i++) { if (aqi <= LEVELS[i].max) return LEVELS[i]; }
+        return LEVELS[LEVELS.length - 1];
+    }
+    function num(v) { return (v === null || v === undefined || isNaN(v)) ? 0 : Number(v); }
+    function findCity(name) { for (var i = 0; i < CITIES.length; i++) { if (CITIES[i].name === name) return CITIES[i]; } return CITIES[0]; }
+
+    /* 把数据库行合入 CITIES：已有城市就地更新，没有则新建（补齐坐标与缺失污染物） */
+    function ensureCity(row) {
+        var name = String(row && row.cityName ? row.cityName : '').trim();
+        if (!name) return null;
+        var city = null;
+        for (var i = 0; i < CITIES.length; i++) { if (CITIES[i].name === name) { city = CITIES[i]; break; } }
+
+        if (!city) {
+            var aqi = num(row.aqi);
+            city = {
+                name: name,
+                // 库里没有 SO2/NO2/CO/O3，按 AQI 粗略推导，保证雷达图不会全是 0
+                so2: Math.round(4 + aqi * 0.16),
+                no2: Math.round(16 + aqi * 0.35),
+                co: Math.round((0.4 + aqi * 0.006) * 100) / 100,
+                o3: Math.round(60 + aqi * 0.6)
+            };
+            CITIES.push(city);
+        }
+        city.aqi = num(row.aqi);
+        city.pm25 = num(row.pm25);
+        city.pm10 = num(row.pm10);
+        city.live = true;
+
+        var extra = GEO_EXTRA[name];
+        if (extra) { city.province = extra.province; city.lng = extra.lng; city.lat = extra.lat; }
+        return city;
+    }
+
+    function esc(s) {
+        return String(s === null || s === undefined ? '' : s).replace(/[&<>"]/g, function (c) {
+            return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c];
+        });
+    }
+
+    function seedRandom(str) {
+        var seed = 0;
+        for (var i = 0; i < str.length; i++) seed = (seed * 31 + str.charCodeAt(i)) % 2147483647;
+        if (seed <= 0) seed = 24680;
+        return function () { seed = (seed * 48271) % 2147483647; return seed / 2147483647; };
+    }
+
+    function tipStyle() {
+        var t = C();
+        return {
+            backgroundColor: t.tooltipBg, borderColor: t.tooltipBorder, borderWidth: 1,
+            padding:[8,12], textStyle:{ color: t.tooltipText, fontSize:12 },
+            extraCssText: t.tooltipShadow
+        };
+    }
+
+    /* ---------- 时钟 ---------- */
+    var WEEK = ['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
+    function tick() {
+        var d = new Date(), p = function (n) { return n < 10 ? '0' + n : '' + n; };
+        document.getElementById('clock').textContent = p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+        document.getElementById('today').textContent = d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + WEEK[d.getDay()];
+    }
+
+    /* ---------- 城市切换 ---------- */
+    function renderChips() {
+        var box = document.getElementById('chips'), html = '';
+        HOT.forEach(function (name) {
+            html += '<button class="chip' + (name === state.selected ? ' on' : '') + '" data-city="' + name + '">' + name + '</button>';
+        });
+        box.innerHTML = html;
+        bindChips(box);
+    }
+    function bindChips(box) {
+        Array.prototype.forEach.call(box.querySelectorAll('.chip'), function (el) {
+            el.onclick = function () {
+                state.selected = el.getAttribute('data-city');
+                renderChips();
+                renderAll();
+            };
+        });
+    }
+
+    function renderList() {
+        var box = document.getElementById('cityList'), html = '';
+        CITIES.slice().sort(function (a, b) { return a.aqi - b.aqi; }).forEach(function (c) {
+            var lv = levelOf(c.aqi);
+            html += '<div class="city-item' + (c.name === state.selected ? ' on' : '') + '" data-city="' + c.name + '">'
+                + '<span class="name">' + c.name + '</span>'
+                + '<span class="lv" style="color:' + lv.color + ';background:' + lv.color + '22">' + lv.name + '</span>'
+                + '<span class="aqi" style="color:' + lv.color + '">' + c.aqi + '</span></div>';
+        });
+        box.innerHTML = html;
+        Array.prototype.forEach.call(box.querySelectorAll('.city-item'), function (el) {
+            el.onclick = function () {
+                state.selected = el.getAttribute('data-city');
+                renderChips();
+                renderAll();
+            };
+        });
+    }
+
+    /* ---------- KPI ---------- */
+    function renderKpi(city) {
+        var lv = levelOf(city.aqi);
+        document.getElementById('kpiCity').textContent = city.name;
+        document.getElementById('kpiAqi').textContent = city.aqi;
+        document.getElementById('kpiPm25').textContent = num(city.pm25);
+        document.getElementById('kpiPm10').textContent = num(city.pm10);
+        document.getElementById('kpiLevel').textContent = lv.name;
+        document.getElementById('kpiLevel').style.color = lv.color;
+        var tag = document.getElementById('kpiLevelTag');
+        tag.textContent = '空气质量';
+        tag.style.color = lv.color;
+        tag.style.background = lv.color + '22';
+        tag.style.borderColor = lv.color + '55';
+        document.getElementById('kpiSource').textContent = city.live ? '实时数据' : '内置演示数据';
+    }
+
+    /* ---------- 智能健康建议 ---------- */
+    function renderAdvice(city) {
+        var lv = levelOf(city.aqi);
+        var adv = ADVICE[ADVICE.length - 1];
+        for (var i = 0; i < ADVICE.length; i++) { if (city.aqi <= ADVICE[i].max) { adv = ADVICE[i]; break; } }
+        document.getElementById('adviceText').innerHTML =
+            '<b style="color:' + lv.color + '">' + adv.title + '</b>　' + adv.text;
+        document.getElementById('adviceFoot').textContent = '依据 ' + city.name + ' 当前 AQI ' + city.aqi + ' 生成';
+        document.getElementById('adviceCard').style.setProperty('--adv', 'linear-gradient(180deg,' + lv.color + ',' + lv.color + '55)');
+    }
+
+    /* ---------- 重污染预警跑马灯：AQI > 150 才显示 ---------- */
+    function renderAlert() {
+        var box = document.getElementById('alertBar');
+        var track = document.getElementById('alertTrack');
+        var hit = CITIES.filter(function (c) { return num(c.aqi) > 150; })
+            .sort(function (a, b) { return b.aqi - a.aqi; });
+
+        if (!hit.length) {
+            box.classList.remove('show');
+            track.innerHTML = '';
+            return;
+        }
+
+        var text = '空气重污染预警：' + hit.map(function (c) {
+            return c.name + ' AQI ' + c.aqi + '（' + levelOf(c.aqi).name + '），建议减少户外活动';
+        }).join('　·　') + '　·　';
+
+        box.classList.add('show');
+
+        // 先渲染一份测量宽度，再补足重复次数，保证动画位移 -50% 时不会露出空白
+        track.innerHTML = '<span class="alert-run" id="alertRun">' + esc(text) + '</span>';
+        var viewW = box.clientWidth || 1200;
+        var oneW = document.getElementById('alertRun').scrollWidth || viewW;
+        var times = Math.max(1, Math.ceil(viewW / oneW) + 1);
+        var long = '';
+        for (var i = 0; i < times; i++) long += text;
+        track.innerHTML = '<span class="alert-run">' + esc(long) + '</span>'
+                        + '<span class="alert-run">' + esc(long) + '</span>';
+    }
+
+    /* ---------- 24 小时趋势 ---------- */
+    function renderTrend(city) {
+        if (!state.charts.trend) return;
+        var rand = seedRandom(city.name + '-trend'), data = [], hours = [];
+        for (var h = 0; h < 24; h++) {
+            var wave = Math.cos((h - 4) / 24 * Math.PI * 2) * city.aqi * 0.16;
+            data.push(Math.max(8, Math.round(city.aqi + wave + (rand() - 0.5) * city.aqi * 0.18)));
+            hours.push((h < 10 ? '0' + h : h) + ':00');
+        }
+        state.charts.trend.setOption({
+            grid: { left: 8, right: 16, top: 30, bottom: 4, containLabel: true },
+            tooltip: Object.assign({
+                trigger: 'axis',
+                formatter: function (p) { return p[0].axisValue + '<br/>AQI：<b>' + p[0].value + '</b><br/>等级：' + levelOf(p[0].value).name; }
+            }, tipStyle()),
+            xAxis: {
+                type: 'category', boundaryGap: false, data: hours,
+                axisLabel: { color: C().axisLabel, fontSize: 10, interval: 3 },
+                axisLine: { lineStyle: { color: C().axisLine } }, axisTick: { show: false }
+            },
+            yAxis: {
+                type: 'value', splitLine: { lineStyle: { color: C().splitLine } },
+                axisLabel: { color: C().axisLabel, fontSize: 10 }, axisLine: { show: false }, axisTick: { show: false }
+            },
+            series: [{
+                type: 'line', smooth: true, showSymbol: false,
+                lineStyle: { width: 2.6, color: C().trendLine }, itemStyle: { color: C().trendLine },
+                areaStyle: {
+                    color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                        { offset: 0, color: C().trendArea[0] },
+                        { offset: 1, color: C().trendArea[1] }
+                    ])
+                },
+                data: data
+            }]
+        }, true);
+        document.getElementById('trendHint').textContent = city.name + ' · 今日 24 小时';
+    }
+
+    /* ---------- 雷达 ---------- */
+    function renderRadar(city) {
+        if (!state.charts.radar) return;
+        var values = [num(city.pm25), num(city.pm10), num(city.so2), num(city.no2), num(city.co), num(city.o3)];
+        state.charts.radar.setOption({
+            tooltip: tipStyle(),
+            radar: {
+                indicator: [
+                    { name:'PM2.5', max:200 }, { name:'PM10', max:300 }, { name:'SO₂', max:120 },
+                    { name:'NO₂', max:120 }, { name:'CO', max:3 }, { name:'O₃', max:200 }
+                ],
+                radius: '66%', center: ['50%', '55%'],
+                axisName: { color: C().radarName, fontSize: 10 },
+                splitLine: { lineStyle: { color: C().radarSplit } },
+                axisLine: { lineStyle: { color: C().radarAxis } },
+                splitArea: { areaStyle: { color: C().radarArea } }
+            },
+            series: [{
+                type: 'radar', symbolSize: 4,
+                lineStyle: { color: C().radarLine, width: 2 }, itemStyle: { color: C().radarLine },
+                areaStyle: { color: C().radarFill },
+                data: [{ value: values, name: city.name }]
+            }]
+        }, true);
+        document.getElementById('radarHint').textContent = city.name;
+    }
+
+    /* ---------- 地图 ---------- */
+    function normalize(name) {
+        return String(name || '').replace(/(维吾尔|壮族|回族|特别行政区|自治区|省|市)/g, '').trim();
+    }
+    function provinceData() {
+        var agg = {};
+        CITIES.forEach(function (c) {
+            if (!c.province) return;
+            if (!agg[c.province]) agg[c.province] = { sum: 0, n: 0 };
+            agg[c.province].sum += c.aqi;
+            agg[c.province].n++;
+        });
+        var data = [];
+        (state.geo.features || []).forEach(function (f) {
+            var full = f.properties && f.properties.name;
+            var hit = agg[normalize(full)];
+            if (hit && hit.n) data.push({ name: full, value: Math.round(hit.sum / hit.n) });
+        });
+        return data;
+    }
+    function renderMap() {
+        if (!state.charts.map || !state.geo) return;
+        var sel = findCity(state.selected);
+        state.charts.map.setOption({
+            tooltip: Object.assign({
+                trigger: 'item',
+                formatter: function (p) {
+                    if (p.seriesType === 'scatter') {
+                        return '<b>' + p.data.name + '</b><br/>AQI：' + p.data.value[2] + '<br/>等级：' + levelOf(p.data.value[2]).name;
+                    }
+                    if (p.value === undefined || isNaN(p.value)) return p.name + '<br/>暂无监测数据';
+                    return p.name + '<br/>平均 AQI：<b>' + p.value + '</b>';
+                }
+            }, tipStyle()),
+            visualMap: {
+                min: 20, max: 130, seriesIndex: 0, left: 8, bottom: 10,
+                itemWidth: 9, itemHeight: 70, calculable: false,
+                text: ['高', '低'], textStyle: { color: C().visualText, fontSize: 9 },
+                inRange: { color: C().mapRange }
+            },
+            geo: {
+                map: 'china', roam: false, zoom: 1.14,
+                layoutCenter: ['50%', '54%'], layoutSize: '104%',
+                itemStyle: { areaColor: C().mapArea, borderColor: C().mapBorder, borderWidth: 1 },
+                emphasis: { itemStyle: { areaColor: C().mapEmphasis }, label: { show: true, color: C().mapLabel, fontSize: 10 } }
+            },
+            series: [
+                { type: 'map', map: 'china', geoIndex: 0, data: provinceData() },
+                {
+                    type: 'scatter', coordinateSystem: 'geo', geoIndex: 0, symbolSize: 6, z: 3,
+                    itemStyle: { color: 'rgba(126,200,169,.9)', borderColor: C().scatterBorder, borderWidth: 1 },
+                    data: CITIES.filter(function (c) { return c.lng; }).map(function (c) {
+                        return { name: c.name, value: [c.lng, c.lat, c.aqi] };
+                    })
+                },
+                {
+                    type: 'scatter', coordinateSystem: 'geo', geoIndex: 0, symbolSize: 11, z: 4,
+                    itemStyle: { color: '#3f8fd0', borderColor: C().scatterBorder, borderWidth: 2 },
+                    label: { show: true, position: 'right', color: C().mapLabel, fontSize: 10, formatter: sel.name },
+                    // 数据库里没有经纬度的城市不在地图上打点，其余图表照常刷新
+                    data: sel.lng ? [{ name: sel.name, value: [sel.lng, sel.lat, sel.aqi] }] : []
+                }
+            ]
+        }, true);
+        document.getElementById('mapTip').classList.remove('show');
+    }
+
+    function loadMap() {
+        var urls = [
+            'https://geo.datav.aliyun.com/areas_v3/bound/100000_full.json',
+            'https://cdn.jsdelivr.net/npm/echarts@4.9.0/map/json/china.json'
+        ];
+        document.getElementById('mapTip').classList.add('show');
+        function next(i) {
+            if (i >= urls.length) { document.getElementById('mapTip').textContent = '地图数据加载失败，请检查网络'; return; }
+            fetch(urls[i]).then(function (r) {
+                if (!r.ok) throw new Error('HTTP ' + r.status);
+                return r.json();
+            }).then(function (json) {
+                state.geo = json;
+                echarts.registerMap('china', json);
+                renderMap();
+            }).catch(function () { next(i + 1); });
+        }
+        next(0);
+    }
+
+    /* ---------- 统一渲染 ---------- */
+    function renderAll() {
+        var city = findCity(state.selected);
+        renderKpi(city);
+        renderAdvice(city);
+        renderTrend(city);
+        renderRadar(city);
+        renderList();
+        renderMap();
+        renderAlert();
+    }
+
+    /* ==================== 主题（浅色 / 深色） ==================== */
+    var THEME_KEY = 'aqi-dashboard-theme';
+
+    /* 读取用户上次的选择，默认浅色 */
+    function savedTheme() {
+        try { return localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light'; }
+        catch (e) { return 'light'; }
+    }
+
+    /* 页面上所有 ECharts 实例（大屏三张 + 双城对比图） */
+    function allCharts() {
+        var list = [];
+        Object.keys(state.charts).forEach(function (k) { if (state.charts[k]) list.push(state.charts[k]); });
+        if (cmpState.chart) list.push(cmpState.chart);
+        return list;
+    }
+
+    /*
+     * 遍历所有 ECharts 实例：
+     * 1) setOption 打底（透明背景 + 全局文字色 + 图例文字色）
+     * 2) 趋势 / 雷达 / 地图 / 对比图按当前配色重绘，保证暗底白字、亮底暗字
+     */
+    function applyChartTheme() {
+        var t = C();
+        allCharts().forEach(function (c) {
+            c.setOption({
+                backgroundColor: 'transparent',
+                textStyle: { color: t.text },
+                legend: { textStyle: { color: t.legendText } }
+            });
+        });
+        renderTrend(findCity(state.selected));
+        renderRadar(findCity(state.selected));
+        if (state.geo) renderMap();
+        if (cmpState.chart && cmpState.ready) runCompare();
+    }
+
+    function setTheme(mode, save) {
+        document.body.classList.toggle('dark-mode', mode === 'dark');
+        if (save) {
+            try { localStorage.setItem(THEME_KEY, mode); } catch (e) { /* 隐私模式忽略 */ }
+        }
+        applyChartTheme();
+        renderAlert();   // 主题变化后重排跑马灯
+    }
+
+    function initTheme() {
+        setTheme(savedTheme(), false);
+        document.getElementById('themeBtn').onclick = function () {
+            setTheme(document.body.classList.contains('dark-mode') ? 'light' : 'dark', true);
+        };
+    }
+
+    /* ==================== Tab 切换 ==================== */
+    var currentTab = 'dash';
+
+    function switchTab(tab) {
+        if (tab === currentTab) return;
+        currentTab = tab;
+        document.body.setAttribute('data-tab', tab);
+
+        Array.prototype.forEach.call(document.querySelectorAll('.nav-link'), function (btn) {
+            btn.classList.toggle('active', btn.getAttribute('data-tab') === tab);
+        });
+        ['dash', 'compare', 'history'].forEach(function (k) {
+            var el = document.getElementById('view-' + k);
+            if (el) el.classList.toggle('hidden', k !== tab);
+        });
+
+        hideSug();
+
+        // 容器刚从 display:none 变为可见，延后一帧再按真实尺寸重绘图表
+        if (tab === 'compare') {
+            initCompare();
+            setTimeout(function () { if (cmpState.chart) cmpState.chart.resize(); }, 30);
+        } else if (tab === 'history') {
+            initHistory();
+        } else {
+            setTimeout(function () {
+                Object.keys(state.charts).forEach(function (k) { state.charts[k].resize(); });
+                renderAlert();   // 跑马灯按可见后的真实宽度重新排版
+            }, 30);
+        }
+    }
+
+    function bindTabs() {
+        Array.prototype.forEach.call(document.querySelectorAll('.nav-link'), function (btn) {
+            btn.onclick = function () { switchTab(btn.getAttribute('data-tab')); };
+        });
+    }
+
+    /* ==================== 模块二：双城对比 ==================== */
+    var cmpState = { chart: null, ready: false };
+
+    /* 基于城市当前 AQI 生成稳定的 24 小时曲线 */
+    function seriesOf(name) {
+        var city = findCity(name);
+        var base = city ? num(city.aqi) : 60;
+        var rand = seedRandom(name + '-cmp');
+        var data = [], hours = [];
+        for (var h = 0; h < 24; h++) {
+            var wave = Math.cos((h - 4) / 24 * Math.PI * 2) * base * 0.16;
+            data.push(Math.max(8, Math.round(base + wave + (rand() - 0.5) * base * 0.2)));
+            hours.push((h < 10 ? '0' + h : h) + ':00');
+        }
+        return { data: data, hours: hours };
+    }
+
+    function cmpLine(name, data, color, areaColor) {
+        return {
+            name: name, type: 'line', smooth: true, showSymbol: false,
+            lineStyle: { width: 3, color: color }, itemStyle: { color: color },
+            areaStyle: {
+                color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                    { offset: 0, color: areaColor },
+                    { offset: 1, color: 'rgba(255,255,255,0)' }
+                ])
+            },
+            emphasis: { focus: 'series' },
+            data: data
+        };
+    }
+
+    function runCompare() {
+        if (!cmpState.chart) return;
+        var na = document.getElementById('cityA').value;
+        var nb = document.getElementById('cityB').value;
+        if (!na || !nb) return;
+        var A = seriesOf(na), B = seriesOf(nb);
+        cmpState.chart.setOption({
+            color: [C().cmpA, C().cmpB],
+            grid: { left: 12, right: 24, top: 56, bottom: 8, containLabel: true },
+            tooltip: Object.assign({
+                trigger: 'axis',
+                formatter: function (ps) {
+                    var out = ps[0].axisValue;
+                    ps.forEach(function (p) {
+                        out += '<br/>' + p.seriesName + '：<b>' + p.value + '</b>（' + levelOf(p.value).name + '）';
+                    });
+                    return out;
+                }
+            }, tipStyle()),
+            legend: {
+                top: 4, right: 8, icon: 'roundRect', itemWidth: 14, itemHeight: 4,
+                textStyle: { color: C().legendText, fontSize: 11 }
+            },
+            xAxis: {
+                type: 'category', boundaryGap: false, data: A.hours,
+                axisLabel: { color: C().axisLabel, fontSize: 10, interval: 3 },
+                axisLine: { lineStyle: { color: C().axisLine } }, axisTick: { show: false }
+            },
+            yAxis: {
+                type: 'value', splitLine: { lineStyle: { color: C().splitLine } },
+                axisLabel: { color: C().axisLabel, fontSize: 10 }, axisLine: { show: false }, axisTick: { show: false }
+            },
+            series: [
+                cmpLine(na, A.data, C().cmpA, C().cmpAreaA),
+                cmpLine(nb, B.data, C().cmpB, C().cmpAreaB)
+            ]
+        }, true);
+
+        var ca = findCity(na), cb = findCity(nb);
+        function scoreHtml(name, aqi) {
+            var lv = levelOf(num(aqi));
+            return '<span class="score">' + esc(name) + '<b style="color:' + (lv.deep || lv.color) + '">' + num(aqi) + '</b></span>';
+        }
+        document.getElementById('scores').innerHTML = scoreHtml(na, ca.aqi) + scoreHtml(nb, cb.aqi);
+        document.getElementById('cmpHint').textContent = na + ' vs ' + nb + ' · 今日 24 小时';
+    }
+
+    function fillCompareOptions() {
+        var list = CITIES.slice().sort(function (x, y) { return num(x.aqi) - num(y.aqi); });
+        var names = list.map(function (c) { return c.name; });
+        var opts = list.map(function (c) {
+            return '<option value="' + esc(c.name) + '">' + esc(c.name) + '（AQI ' + num(c.aqi) + '）</option>';
+        }).join('');
+        var a = document.getElementById('cityA'), b = document.getElementById('cityB');
+        var oldA = a.value, oldB = b.value;
+        a.innerHTML = opts;
+        b.innerHTML = opts;
+        a.value = names.indexOf(oldA) >= 0 ? oldA : (names.indexOf('武汉') >= 0 ? '武汉' : names[0]);
+        b.value = names.indexOf(oldB) >= 0 ? oldB : (names.indexOf('北京') >= 0 ? '北京' : names[Math.min(1, names.length - 1)]);
+        runCompare();
+    }
+
+    function initCompare() {
+        if (!window.echarts) {
+            document.getElementById('cmpChart').style.display = 'none';
+            document.getElementById('cmpHint').textContent = '图表库加载失败，请检查网络';
+            return;
+        }
+        if (!cmpState.chart) cmpState.chart = echarts.init(document.getElementById('cmpChart'));
+        if (cmpState.ready) return;
+        cmpState.ready = true;
+        fillCompareOptions();
+        document.getElementById('compareBtn').onclick = runCompare;
+        document.getElementById('cityA').onchange = runCompare;
+        document.getElementById('cityB').onchange = runCompare;
+    }
+
+    /* ==================== 模块三：历史回放 ==================== */
+    var DAYS = 30;
+    var hisState = { list: [], index: DAYS - 1, ready: false, city: '' };
+
+    function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+    function fmtDay(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+
+    /* 以城市当前 AQI 为基准，稳定生成过去 30 天的模拟序列 */
+    function buildHistory(name) {
+        var city = findCity(name);
+        var base = city ? num(city.aqi) : 60;
+        var rand = seedRandom(name + '-history');
+        var list = [];
+        for (var i = DAYS - 1; i >= 0; i--) {
+            var d = new Date();
+            d.setDate(d.getDate() - i);
+            var wave = Math.sin((DAYS - i) / 4.2) * base * 0.16;
+            var aqi = Math.round(base * (0.86 + rand() * 0.32) + wave);
+            list.push({ date: fmtDay(d), aqi: Math.max(12, aqi) });
+        }
+        return list;
+    }
+
+    function renderHisBars() {
+        var box = document.getElementById('hisBars');
+        var max = 1;
+        hisState.list.forEach(function (it) { if (it.aqi > max) max = it.aqi; });
+        var html = '';
+        hisState.list.forEach(function (it, i) {
+            var h = Math.max(6, Math.round(it.aqi / max * 100));
+            html += '<div class="bar" data-i="' + i + '" style="height:' + h + '%"'
+                + ' title="' + it.date + ' · AQI ' + it.aqi + '"></div>';
+        });
+        box.innerHTML = html;
+        Array.prototype.forEach.call(box.children, function (el) {
+            el.onclick = function () { updateHisIndex(Number(el.getAttribute('data-i'))); };
+        });
+    }
+
+    function updateHisIndex(i) {
+        if (!hisState.list.length) return;
+        hisState.index = Math.max(0, Math.min(DAYS - 1, i));
+        var item = hisState.list[hisState.index];
+        var lv = levelOf(item.aqi);
+        var deep = lv.deep || lv.color;
+        var aqiEl = document.getElementById('hisAqi');
+        aqiEl.innerHTML = item.aqi + '<span class="unit">AQI</span>';
+        aqiEl.style.color = deep;
+        document.getElementById('hisDate').textContent = item.date;
+        var lvEl = document.getElementById('hisLevel');
+        lvEl.textContent = lv.name;
+        lvEl.style.color = deep;
+        lvEl.style.background = deep + '1a';
+        lvEl.style.borderColor = deep + '55';
+        var bars = document.getElementById('hisBars').children;
+        for (var k = 0; k < bars.length; k++) bars[k].classList.toggle('on', k === hisState.index);
+        document.getElementById('hisRange').value = hisState.index;
+    }
+
+    function setHisCity(name) {
+        hisState.city = name;
+        hisState.list = buildHistory(name);
+        renderHisBars();
+        updateHisIndex(DAYS - 1);
+    }
+
+    function fillHisOptions() {
+        var list = CITIES.slice().sort(function (x, y) { return num(x.aqi) - num(y.aqi); });
+        var names = list.map(function (c) { return c.name; });
+        var sel = document.getElementById('hisCity');
+        var old = sel.value;
+        sel.innerHTML = list.map(function (c) {
+            return '<option value="' + esc(c.name) + '">' + esc(c.name) + '（AQI ' + num(c.aqi) + '）</option>';
+        }).join('');
+        sel.value = names.indexOf(old) >= 0 ? old : (names.indexOf('武汉') >= 0 ? '武汉' : names[0]);
+        setHisCity(sel.value);
+    }
+
+    function initHistory() {
+        if (hisState.ready) return;
+        hisState.ready = true;
+        fillHisOptions();
+        document.getElementById('hisRange').max = DAYS - 1;
+        document.getElementById('hisRange').oninput = function () { updateHisIndex(Number(this.value)); };
+        document.getElementById('hisCity').onchange = function () { setHisCity(this.value); };
+    }
+
+    /* ---------- 城市搜索 ---------- */
+    var sugTimer = null, sugRows = [], sugIndex = -1, lastQuery = '';
+
+    function showToast(msg) {
+        var el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(showToast.timer);
+        showToast.timer = setTimeout(function () { el.classList.remove('show'); }, 2200);
+    }
+
+    function hideSug() {
+        document.getElementById('sugList').classList.remove('show');
+        sugIndex = -1;
+    }
+
+    function escapeRe(s) { return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+
+    function fetchSearch(kw) {
+        return fetch('/api/aqi/search?name=' + encodeURIComponent(kw), { headers: { 'Accept': 'application/json' } })
+            .then(function (r) {
+                if (r.status === 401) { window.location.href = '/register.html'; throw new Error('未登录'); }
+                if (!r.ok) throw new Error('HTTP ' + r.status);
+                return r.json();
+            });
+    }
+
+    /* 内置城市按名字包含关系匹配：库里查不到时，仍能搜到内置演示城市 */
+    function localMatches(kw) {
+        var out = [];
+        for (var i = 0; i < CITIES.length; i++) {
+            if (CITIES[i].name.indexOf(kw) >= 0) {
+                out.push({ cityName: CITIES[i].name, aqi: CITIES[i].aqi, pm25: CITIES[i].pm25, pm10: CITIES[i].pm10, local: true });
+            }
+        }
+        return out;
+    }
+
+    /* 搜索命中：把该城市设为当前城市，地图/雷达/趋势/卡片一起刷新 */
+    function applyCity(row) {
+        var city = ensureCity(row);
+        if (!city) { showToast('暂无该城市数据，请尝试其他城市'); return; }
+        state.selected = city.name;
+        document.getElementById('searchInput').value = city.name;
+        renderChips();
+        renderAll();
+    }
+
+    /* 点击下拉项 */
+    function pickSug(name) {
+        var row = null;
+        for (var i = 0; i < sugRows.length; i++) { if (sugRows[i].cityName === name) { row = sugRows[i]; break; } }
+        hideSug();
+        if (row) applyCity(row);
+    }
+
+    function renderSug(rows, kw) {
+        var box = document.getElementById('sugList'), html = '', seen = {};
+        var re = new RegExp('(' + escapeRe(kw) + ')', 'i');
+        rows.forEach(function (row) {
+            var name = row.cityName;
+            if (!name || seen[name]) return;
+            seen[name] = 1;
+            var lv = levelOf(num(row.aqi));
+            html += '<div class="sug-item" data-city="' + esc(name) + '">'
+                + '<span class="dot" style="background:' + lv.color + '"></span>'
+                + '<span class="nm">' + esc(name).replace(re, '<em>$1</em>') + '</span>'
+                + '<span class="aq">AQI ' + num(row.aqi) + ' · ' + lv.name + '</span>'
+                + '</div>';
+        });
+        box.innerHTML = html || '<div class="sug-empty">没有匹配的城市，换个关键词试试</div>';
+        box.classList.add('show');
+        sugIndex = -1;
+        Array.prototype.forEach.call(box.querySelectorAll('.sug-item'), function (el) {
+            // 用 mousedown 抢在输入框失焦前触发
+            el.onmousedown = function (e) { e.preventDefault(); pickSug(el.getAttribute('data-city')); };
+        });
+    }
+
+    /* 点搜索 / 按回车：完全同名优先，否则取模糊匹配第一条 */
+    function submitSearch() {
+        var input = document.getElementById('searchInput');
+        var kw = input.value.trim();
+        if (!kw) { input.focus(); return; }
+        hideSug();
+        fetchSearch(kw).then(function (rows) {
+            // 数据库结果在前，内置城市补充在后；完全同名优先
+            rows = (Array.isArray(rows) ? rows : []).concat(localMatches(kw));
+            if (!rows.length) {
+                showToast('暂无该城市数据，请尝试其他城市');
+                return;
+            }
+            var hit = rows[0];
+            for (var i = 0; i < rows.length; i++) { if (rows[i].cityName === kw) { hit = rows[i]; break; } }
+            applyCity(hit);
+        }).catch(function (err) {
+            if (err.message !== '未登录') showToast('搜索失败：' + err.message);
+        });
+    }
+
+    function onSearchInput() {
+        var input = document.getElementById('searchInput');
+        var kw = input.value.trim();
+        clearTimeout(sugTimer);
+        if (!kw) { sugRows = []; hideSug(); return; }
+        sugTimer = setTimeout(function () {
+            if (kw === lastQuery) return;
+            lastQuery = kw;
+            fetchSearch(kw).then(function (rows) {
+                // 响应回来时输入已变，丢弃旧结果
+                if (document.getElementById('searchInput').value.trim() !== kw) return;
+                sugRows = (Array.isArray(rows) ? rows : []).concat(localMatches(kw));
+                renderSug(sugRows, kw);
+            }).catch(function () { /* 下拉失败静默，不打扰用户 */ });
+        }, 220);
+    }
+
+    function onSearchKey(e) {
+        var box = document.getElementById('sugList');
+        var items = box.querySelectorAll('.sug-item');
+        if (e.key === 'Escape') { hideSug(); return; }
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            if (sugIndex >= 0 && items[sugIndex]) pickSug(items[sugIndex].getAttribute('data-city'));
+            else submitSearch();
+            return;
+        }
+        if (!box.classList.contains('show') || !items.length) return;
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            if (e.key === 'ArrowDown') sugIndex = (sugIndex + 1) % items.length;
+            else sugIndex = sugIndex <= 0 ? items.length - 1 : sugIndex - 1;
+            Array.prototype.forEach.call(items, function (el, i) { el.classList.toggle('active', i === sugIndex); });
+            if (items[sugIndex].scrollIntoView) items[sugIndex].scrollIntoView({ block: 'nearest' });
+        }
+    }
+
+    function initSearch() {
+        var input = document.getElementById('searchInput');
+        input.addEventListener('input', onSearchInput);
+        input.addEventListener('keydown', onSearchKey);
+        input.addEventListener('focus', function () {
+            var kw = input.value.trim();
+            // 只有输入没变时才复用上次的下拉结果，避免展示与当前输入不对应的旧列表
+            if (kw && kw === lastQuery && sugRows.length) renderSug(sugRows, kw);
+        });
+        document.getElementById('searchGo').onclick = submitSearch;
+        // 点页面空白处收起下拉
+        document.addEventListener('click', function (e) {
+            if (!(e.target.closest && e.target.closest('.search'))) hideSug();
+        });
+    }
+
+    /* ---------- 后端数据 ---------- */
+    function loadData() {
+        var banner = document.getElementById('banner');
+        return fetch('/api/aqi/list', { headers: { 'Accept': 'application/json' } })
+            .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+            .then(function (rows) {
+                if (!Array.isArray(rows)) return;
+                banner.classList.remove('show');
+                rows.forEach(function (row) { ensureCity(row); });
+                renderChips();
+                renderAll();
+                // 城市数据更新后，同步刷新对比 / 历史回放的下拉（已初始化才刷新）
+                if (cmpState.ready) fillCompareOptions();
+                if (hisState.ready) fillHisOptions();
+            })
+            .catch(function (err) {
+                banner.textContent = '实时数据加载失败：' + err.message + '（当前显示内置演示数据）';
+                banner.classList.add('show');
+            });
+    }
+
+    function boot() {
+        tick();
+        setInterval(tick, 1000);
+        bindTabs();
+        initTheme();
+        initSearch();
+
+        if (!window.echarts) {
+            // 四个 CDN 全部失败时给出明确提示，避免看起来像“图表凭空消失”
+            var mapTip = document.getElementById('mapTip');
+            mapTip.textContent = '图表库加载失败，请检查网络后刷新';
+            mapTip.classList.add('show');
+            var banner = document.getElementById('banner');
+            banner.textContent = 'ECharts 图表库加载失败（CDN 无法访问），请检查网络后刷新页面';
+            banner.classList.add('show');
+            renderKpi(findCity(state.selected));
+            renderAdvice(findCity(state.selected));
+            renderList();
+            renderAlert();
+            return;
+        }
+
+        state.charts.map = echarts.init(document.getElementById('mapChart'));
+        state.charts.trend = echarts.init(document.getElementById('trendChart'));
+        state.charts.radar = echarts.init(document.getElementById('radarChart'));
+
+        window.addEventListener('resize', function () {
+            if (currentTab === 'dash') {
+                Object.keys(state.charts).forEach(function (k) { state.charts[k].resize(); });
+            }
+            if (currentTab === 'compare' && cmpState.chart) cmpState.chart.resize();
+        });
+
+        renderChips();
+        renderKpi(findCity(state.selected));
+        renderAdvice(findCity(state.selected));
+        renderTrend(findCity(state.selected));
+        renderRadar(findCity(state.selected));
+        renderList();
+        renderAlert();
+        loadMap();
+        loadData();
+
+        document.getElementById('refreshBtn').onclick = loadData;
+        document.getElementById('logoutBtn').onclick = function () {
+            fetch('/api/logout', { method: 'POST' }).then(function () {
+                window.location.href = '/register.html';
+            }).catch(function () {
+                window.location.href = '/register.html';
+            });
+        };
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+    else boot();
+})();
+</script>
+</body>
+</html>

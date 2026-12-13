@@ -1,0 +1,52 @@
+# ======================================================================
+# Spring Boot 主配置文件
+# 注意：YAML 使用两个空格缩进，禁止使用 Tab
+# 数据库与端口均支持环境变量覆盖：冒号前是环境变量名，冒号后是本地默认值。
+# 本地不设置环境变量时行为与以前完全一致；部署到云端时在平台后台填入即可
+# ======================================================================
+server:
+  # Web 服务端口：Render 等云平台会注入 PORT 环境变量（如 10000），本地默认 8080
+  port: ${PORT:8081}
+  # 云平台用 Nginx 反向代理 + HTTPS，让 Spring 正确识别 https 和真实域名（否则重定向可能丢失 https）
+  forward-headers-strategy: framework
+
+spring:
+  application:
+    name: demo1
+
+  # ---------------------- 数据库连接 ----------------------
+  datasource:
+    # MySQL 8 的驱动类名（旧版 5.x 是 com.mysql.jdbc.Driver）
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # 本地默认连接 localhost:3306/air_quality；
+    # 云端部署时把整个连接串放进环境变量 DB_URL 覆盖（托管 MySQL 一般要求 SSL，
+    # 届时把 useSSL=false 换成 sslMode=REQUIRED）
+    # useUnicode/characterEncoding：解决中文乱码
+    # serverTimezone：避免时区报错（JDBC 与数据库时区不一致）
+    # allowPublicKeyRetrieval=true：MySQL 8 默认 caching_sha2_password 认证所需
+    url: '${DB_URL:jdbc:mysql://localhost:3306/air_quality?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true}'
+    # 云端通过环境变量 DB_USERNAME / DB_PASSWORD 覆盖
+    username: ${DB_USERNAME:root}
+    # 密码用引号包起来，避免全数字被 YAML 解析成数字类型
+    password: '${DB_PASSWORD:Kimi080101!}'
+
+    # 连接池（Spring Boot 默认使用 HikariCP）
+    # 免费云端数据库一般限制最大连接数，云端用 DB_POOL_MAX / DB_POOL_MIN 调小
+    hikari:
+      minimum-idle: ${DB_POOL_MIN:2}
+      maximum-pool-size: ${DB_POOL_MAX:10}
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+
+# ---------------------- MyBatis 配置 ----------------------
+mybatis:
+  # Mapper XML 映射文件位置（放在 src/main/resources/mappers/ 下）
+  mapper-locations: classpath:mappers/*.xml
+  # 实体类包，XML 中可直接写类名而不用写全限定名
+  type-aliases-package: com.example.demo.entity
+  configuration:
+    # 开启驼峰命名自动映射：数据库 user_name -> 实体 userName
+    map-underscore-to-camel-case: true
+    # 控制台打印执行的 SQL，方便新手调试（生产环境请去掉）
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
